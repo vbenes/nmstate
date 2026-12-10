@@ -129,6 +129,7 @@ def test_add_static_routes(static_eth1_with_routes):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_route_without_next_hop_address(eth1_up):
     routes = [
@@ -153,6 +154,7 @@ def test_add_static_route_without_next_hop_address(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_route_with_route_type(eth1_up):
     route = [
@@ -229,6 +231,7 @@ def test_add_static_route_and_apply_route_absent(eth1_up):
     assert_routes(remaining_routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_Ipv4_route_with_route_type(eth1_up):
     routes = [
@@ -251,6 +254,7 @@ def test_add_static_Ipv4_route_with_route_type(eth1_up):
             assert route.get(Route.NEXT_HOP_INTERFACE, None) is None
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_type_with_next_hop_interface(eth1_up):
     route = [
@@ -269,6 +273,7 @@ def test_route_type_with_next_hop_interface(eth1_up):
         libnmstate.apply(state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_route_with_route_type_multiple_times(eth1_up):
     routes = [
@@ -379,6 +384,7 @@ def test_add_gateway(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 def test_add_static_route_with_route_src(eth1_up):
     routes = [
         {
@@ -574,6 +580,7 @@ parametrize_ip_ver_routes = pytest.mark.parametrize(
 )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver_routes
 def test_remove_specific_route(eth1_up, get_routes_func):
@@ -602,6 +609,7 @@ def test_remove_specific_route(eth1_up, get_routes_func):
     assert_routes(expected_routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver_routes
 def test_remove_wildcast_route_with_iface(eth1_up, get_routes_func):
@@ -630,6 +638,7 @@ def test_remove_wildcast_route_with_iface(eth1_up, get_routes_func):
     assert_routes_missing(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver_routes
 def test_remove_wildcast_route_without_iface(eth1_up, get_routes_func):
@@ -663,6 +672,7 @@ def test_remove_wildcast_route_without_iface(eth1_up, get_routes_func):
 
 
 # TODO: Once we can disable IPv6, we should add an IPv6 test case here
+@pytest.mark.ipv6
 def test_disable_ipv4_with_routes_in_current(eth1_up):
     routes = _get_ipv4_test_routes()
     libnmstate.apply(
@@ -681,6 +691,7 @@ def test_disable_ipv4_with_routes_in_current(eth1_up):
     assert_routes_missing(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_disable_ipv4_and_remove_wildcard_route(eth1_up):
     routes = _get_ipv4_test_routes()
@@ -710,6 +721,7 @@ def test_disable_ipv4_and_remove_wildcard_route(eth1_up):
     assert_routes_missing(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver_routes
 def test_iface_down_with_routes_in_current(eth1_up, get_routes_func):
@@ -888,6 +900,7 @@ def test_add_and_remove_ipv4_link_local_route(eth1_static_gateway_dns):
     assert IPV4_ADDRESS2 not in routes_output
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_cwnd(eth1_up):
     routes = [
@@ -914,6 +927,7 @@ def test_add_route_with_cwnd(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_delete_route_with_cwnd(eth1_up):
     routes = [
@@ -944,6 +958,7 @@ def test_delete_route_with_cwnd(eth1_up):
     assert_routes_missing(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_remove_and_add_route_with_cwnd(eth1_up):
     libnmstate.apply(
@@ -990,6 +1005,7 @@ def test_remove_and_add_route_with_cwnd(eth1_up):
     assert_routes(expected_routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_cwnd_without_lock_means_cwnd_none(eth1_up):
     libnmstate.apply({Interface.KEY: [ETH1_INTERFACE_STATE]})
@@ -2011,6 +2027,7 @@ def test_absent_route_with_invalid_empty_destination(static_eth1_with_routes):
         )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_preserve_unmanaged_routes(eth1_static_ip):
     routes = [
@@ -2052,6 +2069,7 @@ def test_preserve_unmanaged_routes(eth1_static_ip):
     assert f"{IPV4_TEST_NET1} via {IPV4_ADDRESS1}" in routes_output4
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_and_remove_ecmp_route(eth1_static_ip):
     routes = [
@@ -2346,6 +2364,7 @@ def test_kernel_mode_static_route_and_remove(cleanup_veth1_kernel_mode):
 
 # https://issues.redhat.com/browse/RHEL-64707
 # ip_monitor_assert_stable_link_up doesn't work with ethernet, use dummy
+@pytest.mark.ipv6
 @ip_monitor_assert_stable_link_up("dummy0")
 def test_apply_routes_twice_only_reapplies(dummy0_up):
     dummy0_state = dummy0_up[Interface.KEY][0]
@@ -2381,6 +2400,7 @@ def test_apply_routes_twice_only_reapplies(dummy0_up):
 
 
 # https://issues.redhat.com/browse/RHEL-59589
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_initcwnd_and_initrwnd(eth1_up):
     routes = [
@@ -2410,6 +2430,7 @@ def test_add_route_with_initcwnd_and_initrwnd(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-80418
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_mtu(eth1_up):
     routes = [
@@ -2464,6 +2485,7 @@ def port1_ref_by_mac_with_static_route(eth1_up):
     yield routes
 
 
+@pytest.mark.ipv6
 def test_route_next_hop_iface_ref_by_mac(port1_ref_by_mac_with_static_route):
     expected_routes = port1_ref_by_mac_with_static_route
     expected_routes[0][Route.NEXT_HOP_INTERFACE] = "eth1"
@@ -2472,6 +2494,7 @@ def test_route_next_hop_iface_ref_by_mac(port1_ref_by_mac_with_static_route):
     assert_routes(expected_routes, cur_state)
 
 
+@pytest.mark.ipv6
 def test_route_next_hop_iface_ref_by_profile_name(eth1_up):
     routes = [
         {
@@ -2499,6 +2522,7 @@ def test_route_next_hop_iface_ref_by_profile_name(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 def test_route_next_hop_iface_ref_to_multiple_profiles(eth1_up, eth2_up):
     routes = [
         {
@@ -2545,6 +2569,7 @@ def test_route_next_hop_iface_not_found():
         )
 
 
+@pytest.mark.ipv6
 def test_route_delete_next_hop_iface_by_profile_name(
     port1_ref_by_mac_with_static_route,
 ):
@@ -2567,6 +2592,7 @@ def test_route_delete_next_hop_iface_by_profile_name(
 
 
 # https://issues.redhat.com/browse/RHEL-80418
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_quickack(eth1_up):
     routes = [
@@ -2593,6 +2619,7 @@ def test_add_route_with_quickack(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_lock_mtu(eth1_up):
     routes = [
@@ -2622,6 +2649,7 @@ def test_add_route_with_lock_mtu(eth1_up):
 
 
 # https://github.com/nmstate/nmstate/issues/2881
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_advmss(eth1_up):
     routes = [
@@ -2649,6 +2677,7 @@ def test_add_route_with_advmss(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-107130
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_ignored_routes_to_ignored_iface(eth1_static_ip):
     routes = [
@@ -2686,6 +2715,7 @@ def test_apply_ignored_routes_to_ignored_iface(eth1_static_ip):
 
 
 # https://issues.redhat.com/browse/RHEL-107130
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_ignored_routes_to_iface(eth1_static_ip):
     routes = [

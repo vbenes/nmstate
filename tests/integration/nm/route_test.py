@@ -364,6 +364,7 @@ def port1_ref_by_mac_with_static_route(eth1_up):
     yield routes
 
 
+@pytest.mark.ipv6
 def test_route_delete_next_hop_iface_by_profile_name_no_leftover(
     port1_ref_by_mac_with_static_route,
 ):
