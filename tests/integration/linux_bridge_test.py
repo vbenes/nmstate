@@ -325,6 +325,7 @@ def test_linux_bridge_uses_specified_mac_address(
     )
 
 
+@pytest.mark.ipv6
 def test_add_linux_bridge_with_empty_ipv6_static_address(port0_up):
     bridge_name = TEST_BRIDGE0
     port_name = port0_up[Interface.KEY][0][Interface.NAME]
@@ -348,6 +349,7 @@ def test_add_linux_bridge_with_empty_ipv6_static_address(port0_up):
     assertlib.assert_absent(bridge_name)
 
 
+@pytest.mark.ipv6
 def test_add_linux_bridge_with_empty_ipv6_static_address_with_stp(port0_up):
     bridge_name = TEST_BRIDGE0
     port_name = port0_up[Interface.KEY][0][Interface.NAME]
@@ -462,6 +464,7 @@ def test_rollback_for_linux_bridge():
     assert_state({Interface.KEY: original_state[Interface.KEY]})
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_activate_empty_bridge_does_not_blocked_by_dhcp():
     bridge_name = TEST_BRIDGE0

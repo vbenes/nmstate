@@ -69,6 +69,7 @@ def test_dns_edit_nameserver_with_static_gateway(dns_config):
     assert dns_config == current_state[DNS.KEY][DNS.CONFIG]
 
 
+@pytest.mark.ipv6
 def test_dns_edit_ipv4_nameserver_before_ipv6():
     dns_config = {
         DNS.SERVER: [IPV4_DNS_NAMESERVERS[0], IPV6_DNS_NAMESERVERS[0]],
@@ -84,6 +85,7 @@ def test_dns_edit_ipv4_nameserver_before_ipv6():
     assert dns_config == current_state[DNS.KEY][DNS.CONFIG]
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_dns_edit_ipv6_nameserver_before_ipv4():
     dns_config = {
@@ -188,6 +190,7 @@ def dummy0_up():
     libnmstate.apply({Interface.KEY: [dummy_iface_state]})
 
 
+@pytest.mark.ipv6
 def test_preserve_dns_config(dummy0_up):
     dns_config = {
         DNS.SERVER: [IPV6_DNS_NAMESERVERS[0], IPV4_DNS_NAMESERVERS[0]],
@@ -267,6 +270,7 @@ def setup_ipv4_ipv6_name_server():
     yield desired_state
 
 
+@pytest.mark.ipv6
 def test_preserve_dns_config_with_empty_state(setup_ipv4_ipv6_name_server):
     old_state = setup_ipv4_ipv6_name_server
 
@@ -276,6 +280,7 @@ def test_preserve_dns_config_with_empty_state(setup_ipv4_ipv6_name_server):
     assert old_state[DNS.KEY][DNS.CONFIG] == current_state[DNS.KEY][DNS.CONFIG]
 
 
+@pytest.mark.ipv6
 def test_add_non_canonicalized_ipv6_nameserver():
     dns_config = {
         DNS.SERVER: IPV6_DNS_LONG_NAMESERVER,
@@ -486,6 +491,7 @@ def test_changed_dns_from_port_to_controller(static_dns, eth2_up):
         libnmstate.apply({DNS.KEY: {DNS.CONFIG: {}}})
 
 
+@pytest.mark.ipv6
 def test_uncompare_dns_servers(static_dns):
     desired_state = yaml.load(
         """---

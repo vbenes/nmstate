@@ -2,6 +2,8 @@
 
 from contextlib import contextmanager
 
+import pytest
+
 import libnmstate
 from libnmstate.schema import Interface
 from libnmstate.schema import InterfaceIPv4
@@ -21,6 +23,7 @@ IPV4_ADDRESS1 = "192.0.2.251"
 IPV6_ADDRESS1 = "2001:db8:1::1"
 
 
+@pytest.mark.ipv6
 def test_reapply_preserve_ip_config(eth1_up):
     libnmstate.apply(
         {

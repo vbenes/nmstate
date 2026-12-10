@@ -80,6 +80,7 @@ def dummy0_up(test_env_setup):
         yield ifstate
 
 
+@pytest.mark.ipv6
 def test_preserve_old_gateway(eth1_with_old_gateway_format):
     libnmstate.apply(
         yaml.load(
@@ -194,6 +195,7 @@ def eth1_with_static_routes_table_id_200(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-59965
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_use_loopback_for_no_desired_iface(
     eth1_with_static_routes_table_id_200,

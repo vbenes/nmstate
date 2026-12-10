@@ -70,6 +70,7 @@ def test_increase_more_than_jambo_iface_mtu():
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 def test_decrease_to_ipv6_min_ethernet_frame_size_iface_mtu(eth1_with_ipv6):
     desired_state = statelib.show_only(("eth1",))
     eth1_desired_state = desired_state[Interface.KEY][0]
@@ -83,6 +84,7 @@ def test_decrease_to_ipv6_min_ethernet_frame_size_iface_mtu(eth1_with_ipv6):
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 def test_decrease_to_lower_than_min_ipv6_iface_mtu(eth1_with_ipv6):
     original_state = statelib.show_only(("eth1",))
     desired_state = copy.deepcopy(original_state)
@@ -94,6 +96,7 @@ def test_decrease_to_lower_than_min_ipv6_iface_mtu(eth1_with_ipv6):
     assertlib.assert_state(original_state)
 
 
+@pytest.mark.ipv6
 def test_mtu_without_ipv6(eth1_up):
     eth1_up[Interface.KEY][0][Interface.MTU] = 576
     apply_with_description(

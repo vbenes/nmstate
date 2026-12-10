@@ -312,6 +312,7 @@ class TestAltNames:
             assert not os.path.exists(link_file)
 
     # https://issues.redhat.com/browse/RHEL-126508
+    @pytest.mark.ipv6
     @pytest.mark.tier1
     def test_ref_alt_name_in_route(self, eth1_with_alt_names):
         desired_state = load_yaml(

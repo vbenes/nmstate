@@ -42,6 +42,9 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "tier2")
     config.addinivalue_line("markers", "tier1")
     config.addinivalue_line("markers", "kernel")
+    config.addinivalue_line(
+        "markers", "ipv6: test needs IPv6, skipped if IPv6 is not available"
+    )
 
 
 def pytest_addoption(parser):
@@ -77,6 +80,7 @@ def pytest_collection_modifyitems(config, items):
         libnmstate.apply = _custom_apply_with_dump_state
         libnmstate.show = _custom_show_with_dump_state
 
+    _mark_skip_ipv6_tests(items)
     _mark_tier2_tests(items)
 
 
@@ -85,6 +89,32 @@ def _mark_skip_slow_tests(items):
     for item in items:
         if "slow" in item.keywords:
             item.add_marker(skip_slow)
+
+
+def _ipv6_available():
+    """
+    NMSTATE_TEST_SKIP_IPV6=1 forces skipping, =0 forces running the tests
+    marked as ipv6. Otherwise IPv6 is considered unavailable when the kernel
+    IPv6 stack is missing (ipv6.disable=1, CONFIG_IPV6=n) or IPv6 is disabled
+    by sysctl.
+    """
+    forced = os.getenv("NMSTATE_TEST_SKIP_IPV6")
+    if forced is not None:
+        return forced != "1"
+    try:
+        with open("/proc/sys/net/ipv6/conf/all/disable_ipv6") as fd:
+            return fd.read().strip() != "1"
+    except FileNotFoundError:
+        return False
+
+
+def _mark_skip_ipv6_tests(items):
+    if _ipv6_available():
+        return
+    skip_ipv6 = pytest.mark.skip(reason="IPv6 is not available")
+    for item in items:
+        if "ipv6" in item.keywords:
+            item.add_marker(skip_ipv6)
 
 
 def _mark_tier2_tests(items):

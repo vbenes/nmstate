@@ -306,6 +306,7 @@ class TestVrf:
         )
         assertlib.assert_state_match(desired_state)
 
+    @pytest.mark.ipv6
     def test_port_holding_ip(self, vrf0_with_port0):
         desired_state = {
             Interface.KEY: [

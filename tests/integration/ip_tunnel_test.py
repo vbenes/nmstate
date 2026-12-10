@@ -30,6 +30,7 @@ def test_add_ipip_tunnel_and_remove(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-79801
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_ip6ip6_tunnel_and_remove():
     with ip_tunnel_interface(
@@ -46,6 +47,7 @@ def test_ip6ip6_tunnel_and_remove():
 
 
 # https://issues.redhat.com/browse/RHEL-79801
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_ipip6_tunnel_and_remove():
     with ip_tunnel_interface(

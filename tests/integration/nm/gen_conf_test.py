@@ -125,6 +125,7 @@ interfaces:
         assertlib.assert_state_match(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_gen_conf_routes_rules():
     desired_state = load_yaml(
@@ -269,6 +270,7 @@ def test_gen_conf_lldp():
         ]
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_gen_conf_blackhole_routes():
     desired_state = load_yaml(
@@ -475,6 +477,7 @@ def test_gen_conf_route_next_hop_iface_ref_by_mac(eth1_eth2_up_with_no_config):
         assert_routes(expected_routes, cur_state)
 
 
+@pytest.mark.ipv6
 def test_gen_conf_route_initcwnd_mtu_quickack_advmss_lock_mtu():
     desired_state = load_yaml(
         """---

@@ -225,6 +225,7 @@ class TestVeth:
         with pytest.raises(NmstateValueError):
             libnmstate.apply(d_state)
 
+    @pytest.mark.ipv6
     def test_new_veth_with_ipv6_only(self):
         desired_state = {
             Interface.KEY: [

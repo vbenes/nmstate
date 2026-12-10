@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 
+import pytest
+
 import libnmstate
 
 from .testlib.yaml import load_yaml
 
 
+@pytest.mark.ipv6
 def test_gen_diff():
     des_state = load_yaml(
         """---
