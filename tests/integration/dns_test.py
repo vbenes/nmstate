@@ -19,6 +19,7 @@ from .testlib import assertlib
 from .testlib import cmdlib
 from .testlib.bondlib import bond_interface
 from .testlib.genconf import gen_conf_apply
+from .testlib.ipv6 import dual_stack_dns_servers
 from .testlib.ipv6 import dual_stack_ifaces
 from .testlib.ipv6 import dual_stack_routes
 from .testlib.servicelib import disable_service
@@ -411,7 +412,9 @@ def static_dns(eth1_up):
         Route.KEY: {Route.CONFIG: _gen_default_gateway_route()},
         DNS.KEY: {
             DNS.CONFIG: {
-                DNS.SERVER: [IPV6_DNS_NAMESERVERS[0], IPV4_DNS_NAMESERVERS[0]],
+                DNS.SERVER: dual_stack_dns_servers(
+                    [IPV6_DNS_NAMESERVERS[0], IPV4_DNS_NAMESERVERS[0]]
+                ),
                 DNS.SEARCH: EXAMPLE_SEARCHES,
             }
         },
@@ -452,7 +455,6 @@ def test_change_dns_server_only(static_dns):
     }
 
 
-@pytest.mark.ipv6
 def test_nmstatectl_show_dns(static_dns):
     rc, out, err = cmdlib.exec_cmd("nmstatectl show --json".split())
     assert rc == 0
@@ -545,7 +547,6 @@ def test_uncompare_dns_servers(static_dns):
     assert "::ffff:192.0.2.1" in current_state[DNS.KEY][DNS.CONFIG][DNS.SERVER]
 
 
-@pytest.mark.ipv6
 def test_set_and_remove_dns_options(static_dns):
     old_state = static_dns
     desired_state = yaml.load(
@@ -572,7 +573,6 @@ def test_set_and_remove_dns_options(static_dns):
     )
 
 
-@pytest.mark.ipv6
 def test_set_invalid_dns_options(static_dns):
     desired_state = yaml.load(
         """---
@@ -589,7 +589,6 @@ def test_set_invalid_dns_options(static_dns):
         libnmstate.apply(desired_state)
 
 
-@pytest.mark.ipv6
 def test_set_dns_option_with_value(static_dns):
     desired_state = yaml.load(
         """---
@@ -607,7 +606,6 @@ def test_set_dns_option_with_value(static_dns):
     assert "ndots:9" in current_state[DNS.KEY][DNS.CONFIG][DNS.OPTIONS]
 
 
-@pytest.mark.ipv6
 def test_invalid_dns_option_with_value(static_dns):
     desired_state = yaml.load(
         """---
@@ -636,7 +634,6 @@ def static_dns_with_options(static_dns):
     libnmstate.apply(desired_state)
 
 
-@pytest.mark.ipv6
 def test_remove_all_dns_options(static_dns_with_options):
     pre_apply_state = libnmstate.show()
 
@@ -661,7 +658,6 @@ def test_remove_all_dns_options(static_dns_with_options):
     )
 
 
-@pytest.mark.ipv6
 def test_purge_dns_full_config(static_dns_with_options):
     desired_state = {DNS.KEY: {DNS.CONFIG: {}}}
     libnmstate.apply(desired_state)
@@ -670,7 +666,6 @@ def test_purge_dns_full_config(static_dns_with_options):
     assert not current_state[DNS.KEY][DNS.CONFIG]
 
 
-@pytest.mark.ipv6
 def test_purge_dns_with_empty_server_and_search(static_dns):
     desired_state = {DNS.KEY: {DNS.CONFIG: {DNS.SERVER: [], DNS.SEARCH: []}}}
     libnmstate.apply(desired_state)
@@ -679,7 +674,6 @@ def test_purge_dns_with_empty_server_and_search(static_dns):
     assert not current_state[DNS.KEY][DNS.CONFIG]
 
 
-@pytest.mark.ipv6
 @pytest.mark.kernel
 def test_kernel_mode_dns_and_purge():
     desired_state = load_yaml("""---
@@ -740,7 +734,6 @@ def down_eth1_eth2_with_dns(static_dns):
 
 
 # https://issues.redhat.com/browse/RHEL-102333
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_do_not_activate_down_iface_with_dns_when_purging(
     down_eth1_eth2_with_dns,

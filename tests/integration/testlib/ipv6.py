@@ -59,3 +59,13 @@ def dual_stack_routes(routes):
         for r in routes
         if ipaddress.ip_network(r[Route.DESTINATION]).version == 4
     ]
+
+
+def dual_stack_dns_servers(servers):
+    """
+    Return the DNS servers unchanged when IPv6 is available, otherwise without
+    the IPv6 ones.
+    """
+    if IPV6_AVAILABLE:
+        return servers
+    return [s for s in servers if ipaddress.ip_address(s).version == 4]
