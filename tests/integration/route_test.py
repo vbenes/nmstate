@@ -24,6 +24,7 @@ from .testlib.dummy import dummy_interface
 from .testlib.genconf import gen_conf_apply
 from .testlib.ifacelib import get_mac_address
 from .testlib.iproutelib import ip_monitor_assert_stable_link_up
+from .testlib.ipv6 import dual_stack_iface
 from .testlib.route import assert_routes
 from .testlib.route import assert_routes_missing
 from .testlib.servicelib import disable_service
@@ -60,32 +61,34 @@ IPV6_GATEWAY2 = "2001:db8:1::e"
 BGP_ROUTE_DST_V4 = "203.0.113.0/25"
 BGP_ROUTE_DST_V6 = "2001:db8:b6::/64"
 
-ETH1_INTERFACE_STATE = {
-    Interface.NAME: "eth1",
-    Interface.STATE: InterfaceState.UP,
-    Interface.TYPE: InterfaceType.ETHERNET,
-    Interface.IPV4: {
-        InterfaceIPv4.ADDRESS: [
-            {
-                InterfaceIPv4.ADDRESS_IP: IPV4_ADDRESS1,
-                InterfaceIPv4.ADDRESS_PREFIX_LENGTH: 24,
-            }
-        ],
-        InterfaceIPv4.DHCP: False,
-        InterfaceIPv4.ENABLED: True,
-    },
-    Interface.IPV6: {
-        InterfaceIPv6.ADDRESS: [
-            {
-                InterfaceIPv6.ADDRESS_IP: IPV6_ADDRESS1,
-                InterfaceIPv6.ADDRESS_PREFIX_LENGTH: 64,
-            }
-        ],
-        InterfaceIPv6.DHCP: False,
-        InterfaceIPv6.AUTOCONF: False,
-        InterfaceIPv6.ENABLED: True,
-    },
-}
+ETH1_INTERFACE_STATE = dual_stack_iface(
+    {
+        Interface.NAME: "eth1",
+        Interface.STATE: InterfaceState.UP,
+        Interface.TYPE: InterfaceType.ETHERNET,
+        Interface.IPV4: {
+            InterfaceIPv4.ADDRESS: [
+                {
+                    InterfaceIPv4.ADDRESS_IP: IPV4_ADDRESS1,
+                    InterfaceIPv4.ADDRESS_PREFIX_LENGTH: 24,
+                }
+            ],
+            InterfaceIPv4.DHCP: False,
+            InterfaceIPv4.ENABLED: True,
+        },
+        Interface.IPV6: {
+            InterfaceIPv6.ADDRESS: [
+                {
+                    InterfaceIPv6.ADDRESS_IP: IPV6_ADDRESS1,
+                    InterfaceIPv6.ADDRESS_PREFIX_LENGTH: 64,
+                }
+            ],
+            InterfaceIPv6.DHCP: False,
+            InterfaceIPv6.AUTOCONF: False,
+            InterfaceIPv6.ENABLED: True,
+        },
+    }
+)
 
 TEST_BRIDGE0 = "linux-br0"
 BGP_PROTOCOL_ID = "186"
@@ -129,7 +132,6 @@ def test_add_static_routes(static_eth1_with_routes):
     assert_routes(routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_route_without_next_hop_address(eth1_up):
     routes = [
@@ -154,7 +156,6 @@ def test_add_static_route_without_next_hop_address(eth1_up):
     assert_routes(routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_route_with_route_type(eth1_up):
     route = [
@@ -231,7 +232,6 @@ def test_add_static_route_and_apply_route_absent(eth1_up):
     assert_routes(remaining_routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_Ipv4_route_with_route_type(eth1_up):
     routes = [
@@ -254,7 +254,6 @@ def test_add_static_Ipv4_route_with_route_type(eth1_up):
             assert route.get(Route.NEXT_HOP_INTERFACE, None) is None
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_type_with_next_hop_interface(eth1_up):
     route = [
@@ -273,7 +272,6 @@ def test_route_type_with_next_hop_interface(eth1_up):
         libnmstate.apply(state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_route_with_route_type_multiple_times(eth1_up):
     routes = [
@@ -384,7 +382,6 @@ def test_add_gateway(eth1_up):
     assert_routes(routes, cur_state)
 
 
-@pytest.mark.ipv6
 def test_add_static_route_with_route_src(eth1_up):
     routes = [
         {
@@ -580,7 +577,6 @@ parametrize_ip_ver_routes = pytest.mark.parametrize(
 )
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver_routes
 def test_remove_specific_route(eth1_up, get_routes_func):
@@ -609,7 +605,6 @@ def test_remove_specific_route(eth1_up, get_routes_func):
     assert_routes(expected_routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver_routes
 def test_remove_wildcast_route_with_iface(eth1_up, get_routes_func):
@@ -638,7 +633,6 @@ def test_remove_wildcast_route_with_iface(eth1_up, get_routes_func):
     assert_routes_missing(routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver_routes
 def test_remove_wildcast_route_without_iface(eth1_up, get_routes_func):
@@ -672,7 +666,6 @@ def test_remove_wildcast_route_without_iface(eth1_up, get_routes_func):
 
 
 # TODO: Once we can disable IPv6, we should add an IPv6 test case here
-@pytest.mark.ipv6
 def test_disable_ipv4_with_routes_in_current(eth1_up):
     routes = _get_ipv4_test_routes()
     libnmstate.apply(
@@ -691,7 +684,6 @@ def test_disable_ipv4_with_routes_in_current(eth1_up):
     assert_routes_missing(routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_disable_ipv4_and_remove_wildcard_route(eth1_up):
     routes = _get_ipv4_test_routes()
@@ -721,7 +713,6 @@ def test_disable_ipv4_and_remove_wildcard_route(eth1_up):
     assert_routes_missing(routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver_routes
 def test_iface_down_with_routes_in_current(eth1_up, get_routes_func):
@@ -900,7 +891,6 @@ def test_add_and_remove_ipv4_link_local_route(eth1_static_gateway_dns):
     assert IPV4_ADDRESS2 not in routes_output
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_cwnd(eth1_up):
     routes = [
@@ -927,7 +917,6 @@ def test_add_route_with_cwnd(eth1_up):
     assert_routes(routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_delete_route_with_cwnd(eth1_up):
     routes = [
@@ -958,7 +947,6 @@ def test_delete_route_with_cwnd(eth1_up):
     assert_routes_missing(routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_remove_and_add_route_with_cwnd(eth1_up):
     libnmstate.apply(
@@ -1005,7 +993,6 @@ def test_remove_and_add_route_with_cwnd(eth1_up):
     assert_routes(expected_routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_cwnd_without_lock_means_cwnd_none(eth1_up):
     libnmstate.apply({Interface.KEY: [ETH1_INTERFACE_STATE]})
@@ -2027,7 +2014,6 @@ def test_absent_route_with_invalid_empty_destination(static_eth1_with_routes):
         )
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_preserve_unmanaged_routes(eth1_static_ip):
     routes = [
@@ -2069,7 +2055,6 @@ def test_preserve_unmanaged_routes(eth1_static_ip):
     assert f"{IPV4_TEST_NET1} via {IPV4_ADDRESS1}" in routes_output4
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_and_remove_ecmp_route(eth1_static_ip):
     routes = [
@@ -2292,22 +2277,19 @@ def test_append_route_rule(route_rule_test_env):
 def cleanup_veth1_kernel_mode():
     with disable_service("NetworkManager"):
         yield
-        desired_state = load_yaml(
-            """---
+        desired_state = load_yaml("""---
             interfaces:
             - name: veth1
               type: veth
               state: absent
-            """
-        )
+            """)
         libnmstate.apply(desired_state, kernel_only=True)
 
 
 @pytest.mark.ipv6
 @pytest.mark.kernel
 def test_kernel_mode_static_route_and_remove(cleanup_veth1_kernel_mode):
-    desired_state = load_yaml(
-        """---
+    desired_state = load_yaml("""---
         interfaces:
         - name: veth1
           type: veth
@@ -2337,8 +2319,7 @@ def test_kernel_mode_static_route_and_remove(cleanup_veth1_kernel_mode):
              next-hop-address: 2001:db8:1::2
              next-hop-interface: veth1
              metric: 500
-        """
-    )
+        """)
     libnmstate.apply(desired_state, kernel_only=True)
 
     cur_state = libnmstate.show(kernel_only=True)
@@ -2346,14 +2327,12 @@ def test_kernel_mode_static_route_and_remove(cleanup_veth1_kernel_mode):
         desired_state[Route.KEY][Route.CONFIG], cur_state, nic="veth1"
     )
 
-    new_state = load_yaml(
-        """---
+    new_state = load_yaml("""---
         routes:
          config:
            - state: absent
              next-hop-interface: veth1
-        """
-    )
+        """)
     libnmstate.apply(new_state, kernel_only=True)
 
     cur_state = libnmstate.show(kernel_only=True)
@@ -2364,7 +2343,6 @@ def test_kernel_mode_static_route_and_remove(cleanup_veth1_kernel_mode):
 
 # https://issues.redhat.com/browse/RHEL-64707
 # ip_monitor_assert_stable_link_up doesn't work with ethernet, use dummy
-@pytest.mark.ipv6
 @ip_monitor_assert_stable_link_up("dummy0")
 def test_apply_routes_twice_only_reapplies(dummy0_up):
     dummy0_state = dummy0_up[Interface.KEY][0]
@@ -2400,7 +2378,6 @@ def test_apply_routes_twice_only_reapplies(dummy0_up):
 
 
 # https://issues.redhat.com/browse/RHEL-59589
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_initcwnd_and_initrwnd(eth1_up):
     routes = [
@@ -2430,7 +2407,6 @@ def test_add_route_with_initcwnd_and_initrwnd(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-80418
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_mtu(eth1_up):
     routes = [
@@ -2485,7 +2461,6 @@ def port1_ref_by_mac_with_static_route(eth1_up):
     yield routes
 
 
-@pytest.mark.ipv6
 def test_route_next_hop_iface_ref_by_mac(port1_ref_by_mac_with_static_route):
     expected_routes = port1_ref_by_mac_with_static_route
     expected_routes[0][Route.NEXT_HOP_INTERFACE] = "eth1"
@@ -2494,7 +2469,6 @@ def test_route_next_hop_iface_ref_by_mac(port1_ref_by_mac_with_static_route):
     assert_routes(expected_routes, cur_state)
 
 
-@pytest.mark.ipv6
 def test_route_next_hop_iface_ref_by_profile_name(eth1_up):
     routes = [
         {
@@ -2522,7 +2496,6 @@ def test_route_next_hop_iface_ref_by_profile_name(eth1_up):
     assert_routes(routes, cur_state)
 
 
-@pytest.mark.ipv6
 def test_route_next_hop_iface_ref_to_multiple_profiles(eth1_up, eth2_up):
     routes = [
         {
@@ -2569,7 +2542,6 @@ def test_route_next_hop_iface_not_found():
         )
 
 
-@pytest.mark.ipv6
 def test_route_delete_next_hop_iface_by_profile_name(
     port1_ref_by_mac_with_static_route,
 ):
@@ -2592,7 +2564,6 @@ def test_route_delete_next_hop_iface_by_profile_name(
 
 
 # https://issues.redhat.com/browse/RHEL-80418
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_quickack(eth1_up):
     routes = [
@@ -2619,7 +2590,6 @@ def test_add_route_with_quickack(eth1_up):
     assert_routes(routes, cur_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_lock_mtu(eth1_up):
     routes = [
@@ -2649,7 +2619,6 @@ def test_add_route_with_lock_mtu(eth1_up):
 
 
 # https://github.com/nmstate/nmstate/issues/2881
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_advmss(eth1_up):
     routes = [
@@ -2677,7 +2646,6 @@ def test_add_route_with_advmss(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-107130
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_ignored_routes_to_ignored_iface(eth1_static_ip):
     routes = [
@@ -2715,7 +2683,6 @@ def test_apply_ignored_routes_to_ignored_iface(eth1_static_ip):
 
 
 # https://issues.redhat.com/browse/RHEL-107130
-@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_ignored_routes_to_iface(eth1_static_ip):
     routes = [
@@ -2750,18 +2717,15 @@ def test_apply_ignored_routes_to_iface(eth1_static_ip):
 @pytest.mark.parametrize(
     "routes",
     [
-        (
-            """
+        ("""
             - destination: 203.0.113.0/24
               next-hop-address: 192.0.2.1
               next-hop-interface: veth1
             - destination: 203.0.113.0/24
               next-hop-address: 192.0.2.2
               next-hop-interface: veth1
-            """
-        ),
-        (
-            """
+            """),
+        ("""
             - destination: 203.0.113.0/24
               next-hop-address: 192.0.2.1
               next-hop-interface: veth1
@@ -2770,20 +2734,16 @@ def test_apply_ignored_routes_to_iface(eth1_static_ip):
               next-hop-address: 192.0.2.2
               next-hop-interface: veth1
               metric: 502
-            """
-        ),
-        (
-            """
+            """),
+        ("""
             - destination: 2001:db8:2::/64
               next-hop-address: 2001:db8:1::2
               next-hop-interface: veth1
             - destination: 2001:db8:2::/64
               next-hop-address: 2001:db8:1::3
               next-hop-interface: veth1
-            """
-        ),
-        (
-            """
+            """),
+        ("""
             - destination: 2001:db8:2::/64
               next-hop-address: 2001:db8:1::2
               next-hop-interface: veth1
@@ -2792,10 +2752,8 @@ def test_apply_ignored_routes_to_iface(eth1_static_ip):
               next-hop-address: 2001:db8:1::3
               next-hop-interface: veth1
               metric: 500
-            """
-        ),
-        (
-            """
+            """),
+        ("""
             - destination: 2001:db8:2::/64
               next-hop-address: 2001:db8:1::2
               next-hop-interface: veth1
@@ -2803,8 +2761,7 @@ def test_apply_ignored_routes_to_iface(eth1_static_ip):
             - destination: 2001:db8:2::/64
               next-hop-address: 2001:db8:1::3
               next-hop-interface: veth1
-            """
-        ),
+            """),
     ],
     ids=[
         "v4_without_metric",
@@ -2819,8 +2776,7 @@ def test_kernel_mode_fail_on_same_dst_metric_routes(
     routes,
     cleanup_veth1_kernel_mode,
 ):
-    desired_state = load_yaml(
-        """---
+    desired_state = load_yaml("""---
         interfaces:
         - name: veth1
           type: veth
@@ -2840,8 +2796,7 @@ def test_kernel_mode_fail_on_same_dst_metric_routes(
             address:
               - ip: 2001:db8:1::1
                 prefix-length: 64
-        """
-    )
+        """)
     desired_state[Route.KEY] = {Route.CONFIG: load_yaml(routes)}
     with pytest.raises(NmstateValueError):
         libnmstate.apply(desired_state, kernel_only=True)
@@ -2849,8 +2804,7 @@ def test_kernel_mode_fail_on_same_dst_metric_routes(
 
 @pytest.fixture
 def eth1_up_with_prefix_route_metric(eth1_up):
-    desired_state = load_yaml(
-        """---
+    desired_state = load_yaml("""---
         interfaces:
         - name: eth1
           type: ethernet
@@ -2862,8 +2816,7 @@ def eth1_up_with_prefix_route_metric(eth1_up):
             address:
             - ip: 192.0.2.252
               prefix-length: 24
-        """
-    )
+        """)
     libnmstate.apply(desired_state)
     yield
 
@@ -2882,21 +2835,18 @@ def assert_prefix_routes(expected_routes):
 
 
 def test_prefix_route_metric_on_static_ip(eth1_up_with_prefix_route_metric):
-    expected_routes = load_yaml(
-        """---
+    expected_routes = load_yaml("""---
         - destination: 192.0.2.0/24
           next-hop-interface: eth1
           metric: 102
-        """
-    )
+        """)
     assert_prefix_routes(expected_routes)
 
 
 def preserve_prefix_route_metric_if_not_desired(
     eth1_up_with_prefix_route_metric,
 ):
-    desired_state = load_yaml(
-        """---
+    desired_state = load_yaml("""---
         interfaces:
         - name: eth1
           type: ethernet
@@ -2907,17 +2857,14 @@ def preserve_prefix_route_metric_if_not_desired(
             address:
             - ip: 192.0.2.252
               prefix-length: 24
-        """
-    )
+        """)
     libnmstate.apply(desired_state)
 
-    expected_routes = load_yaml(
-        """---
+    expected_routes = load_yaml("""---
         - destination: 192.0.2.0/24
           next-hop-interface: eth1
           metric: 102
-        """
-    )
+        """)
 
     assert_prefix_routes(expected_routes)
 
@@ -2930,8 +2877,7 @@ def preserve_prefix_route_metric_if_not_desired(
 def test_not_conflict_on_default_prefix_route_metric(eth1_up, values):
     prefix_metric = values[0]
     auto_metric = values[1]
-    desired_state = load_yaml(
-        f"""---
+    desired_state = load_yaml(f"""---
         interfaces:
         - name: eth1
           type: ethernet
@@ -2944,16 +2890,13 @@ def test_not_conflict_on_default_prefix_route_metric(eth1_up, values):
             address:
             - ip: 192.0.2.252
               prefix-length: 24
-        """
-    )
+        """)
     libnmstate.apply(desired_state)
 
-    expected_routes = load_yaml(
-        """---
+    expected_routes = load_yaml("""---
         - destination: 192.0.2.0/24
           next-hop-interface: eth1
           metric: 101
-        """
-    )
+        """)
 
     assert_prefix_routes(expected_routes)

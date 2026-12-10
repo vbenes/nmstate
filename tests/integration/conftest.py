@@ -19,6 +19,7 @@ from .testlib import ifacelib
 from .testlib.veth import create_veth_pair
 from .testlib.veth import remove_veth_pair
 from .testlib.ipsec import IpsecTestEnv
+from .testlib.ipv6 import IPV6_AVAILABLE
 
 REPORT_HEADER = """RPMs: {rpms}
 OS: {osname}
@@ -91,25 +92,8 @@ def _mark_skip_slow_tests(items):
             item.add_marker(skip_slow)
 
 
-def _ipv6_available():
-    """
-    NMSTATE_TEST_SKIP_IPV6=1 forces skipping, =0 forces running the tests
-    marked as ipv6. Otherwise IPv6 is considered unavailable when the kernel
-    IPv6 stack is missing (ipv6.disable=1, CONFIG_IPV6=n) or IPv6 is disabled
-    by sysctl.
-    """
-    forced = os.getenv("NMSTATE_TEST_SKIP_IPV6")
-    if forced is not None:
-        return forced != "1"
-    try:
-        with open("/proc/sys/net/ipv6/conf/all/disable_ipv6") as fd:
-            return fd.read().strip() != "1"
-    except FileNotFoundError:
-        return False
-
-
 def _mark_skip_ipv6_tests(items):
-    if _ipv6_available():
+    if IPV6_AVAILABLE:
         return
     skip_ipv6 = pytest.mark.skip(reason="IPv6 is not available")
     for item in items:

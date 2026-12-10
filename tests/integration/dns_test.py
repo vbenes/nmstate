@@ -19,6 +19,8 @@ from .testlib import assertlib
 from .testlib import cmdlib
 from .testlib.bondlib import bond_interface
 from .testlib.genconf import gen_conf_apply
+from .testlib.ipv6 import dual_stack_ifaces
+from .testlib.ipv6 import dual_stack_routes
 from .testlib.servicelib import disable_service
 from .testlib.statelib import show_only
 from .testlib.yaml import load_yaml
@@ -36,7 +38,10 @@ parametrize_ip_ver = pytest.mark.parametrize(
     "dns_config",
     [
         ({DNS.SERVER: IPV4_DNS_NAMESERVERS, DNS.SEARCH: EXAMPLE_SEARCHES}),
-        ({DNS.SERVER: IPV6_DNS_NAMESERVERS, DNS.SEARCH: EXAMPLE_SEARCHES}),
+        pytest.param(
+            {DNS.SERVER: IPV6_DNS_NAMESERVERS, DNS.SEARCH: EXAMPLE_SEARCHES},
+            marks=pytest.mark.ipv6,
+        ),
     ],
     ids=["ipv4", "ipv6"],
 )
@@ -56,7 +61,6 @@ def dns_test_env(eth1_up, eth2_up):
     libnmstate.apply(desired_state)
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver
 def test_dns_edit_nameserver_with_static_gateway(dns_config):
@@ -103,27 +107,47 @@ def test_dns_edit_ipv6_nameserver_before_ipv4():
     assert dns_config == current_state[DNS.KEY][DNS.CONFIG]
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 @pytest.mark.parametrize(
     "dns_servers",
     [
         (IPV4_DNS_NAMESERVERS + [EXTRA_IPV4_DNS_NAMESERVER]),
-        (IPV6_DNS_NAMESERVERS + [EXTRA_IPV6_DNS_NAMESERVER]),
-        (IPV4_DNS_NAMESERVERS + [EXTRA_IPV6_DNS_NAMESERVER]),
-        (IPV6_DNS_NAMESERVERS + [EXTRA_IPV4_DNS_NAMESERVER]),
-        [
-            IPV4_DNS_NAMESERVERS[0],
-            EXTRA_IPV6_DNS_NAMESERVER,
-            IPV4_DNS_NAMESERVERS[1],
-        ],
-        [
-            IPV6_DNS_NAMESERVERS[0],
-            EXTRA_IPV4_DNS_NAMESERVER,
-            IPV6_DNS_NAMESERVERS[1],
-        ],
-        (IPV4_DNS_NAMESERVERS + IPV6_DNS_NAMESERVERS),
-        (IPV6_DNS_NAMESERVERS + IPV4_DNS_NAMESERVERS),
+        pytest.param(
+            IPV6_DNS_NAMESERVERS + [EXTRA_IPV6_DNS_NAMESERVER],
+            marks=pytest.mark.ipv6,
+        ),
+        pytest.param(
+            IPV4_DNS_NAMESERVERS + [EXTRA_IPV6_DNS_NAMESERVER],
+            marks=pytest.mark.ipv6,
+        ),
+        pytest.param(
+            IPV6_DNS_NAMESERVERS + [EXTRA_IPV4_DNS_NAMESERVER],
+            marks=pytest.mark.ipv6,
+        ),
+        pytest.param(
+            [
+                IPV4_DNS_NAMESERVERS[0],
+                EXTRA_IPV6_DNS_NAMESERVER,
+                IPV4_DNS_NAMESERVERS[1],
+            ],
+            marks=pytest.mark.ipv6,
+        ),
+        pytest.param(
+            [
+                IPV6_DNS_NAMESERVERS[0],
+                EXTRA_IPV4_DNS_NAMESERVER,
+                IPV6_DNS_NAMESERVERS[1],
+            ],
+            marks=pytest.mark.ipv6,
+        ),
+        pytest.param(
+            IPV4_DNS_NAMESERVERS + IPV6_DNS_NAMESERVERS,
+            marks=pytest.mark.ipv6,
+        ),
+        pytest.param(
+            IPV6_DNS_NAMESERVERS + IPV4_DNS_NAMESERVERS,
+            marks=pytest.mark.ipv6,
+        ),
     ],
     ids=[
         "3ipv4",
@@ -303,77 +327,81 @@ def test_add_non_canonicalized_ipv6_nameserver():
 
 
 def _get_test_iface_states():
-    return [
-        {
-            Interface.NAME: "eth1",
-            Interface.STATE: InterfaceState.UP,
-            Interface.TYPE: InterfaceType.ETHERNET,
-            Interface.IPV4: {
-                InterfaceIPv4.ADDRESS: [
-                    {
-                        InterfaceIPv4.ADDRESS_IP: "192.0.2.251",
-                        InterfaceIPv4.ADDRESS_PREFIX_LENGTH: 24,
-                    }
-                ],
-                InterfaceIPv4.DHCP: False,
-                InterfaceIPv4.ENABLED: True,
+    return dual_stack_ifaces(
+        [
+            {
+                Interface.NAME: "eth1",
+                Interface.STATE: InterfaceState.UP,
+                Interface.TYPE: InterfaceType.ETHERNET,
+                Interface.IPV4: {
+                    InterfaceIPv4.ADDRESS: [
+                        {
+                            InterfaceIPv4.ADDRESS_IP: "192.0.2.251",
+                            InterfaceIPv4.ADDRESS_PREFIX_LENGTH: 24,
+                        }
+                    ],
+                    InterfaceIPv4.DHCP: False,
+                    InterfaceIPv4.ENABLED: True,
+                },
+                Interface.IPV6: {
+                    InterfaceIPv6.ADDRESS: [
+                        {
+                            InterfaceIPv6.ADDRESS_IP: "2001:db8:1::1",
+                            InterfaceIPv6.ADDRESS_PREFIX_LENGTH: 64,
+                        }
+                    ],
+                    InterfaceIPv6.DHCP: False,
+                    InterfaceIPv6.AUTOCONF: False,
+                    InterfaceIPv6.ENABLED: True,
+                },
             },
-            Interface.IPV6: {
-                InterfaceIPv6.ADDRESS: [
-                    {
-                        InterfaceIPv6.ADDRESS_IP: "2001:db8:1::1",
-                        InterfaceIPv6.ADDRESS_PREFIX_LENGTH: 64,
-                    }
-                ],
-                InterfaceIPv6.DHCP: False,
-                InterfaceIPv6.AUTOCONF: False,
-                InterfaceIPv6.ENABLED: True,
+            {
+                Interface.NAME: "eth2",
+                Interface.STATE: InterfaceState.UP,
+                Interface.TYPE: InterfaceType.ETHERNET,
+                Interface.IPV4: {
+                    InterfaceIPv4.ADDRESS: [
+                        {
+                            InterfaceIPv4.ADDRESS_IP: "198.51.100.1",
+                            InterfaceIPv4.ADDRESS_PREFIX_LENGTH: 24,
+                        }
+                    ],
+                    InterfaceIPv4.DHCP: False,
+                    InterfaceIPv4.ENABLED: True,
+                },
+                Interface.IPV6: {
+                    InterfaceIPv6.ADDRESS: [
+                        {
+                            InterfaceIPv6.ADDRESS_IP: "2001:db8:2::1",
+                            InterfaceIPv6.ADDRESS_PREFIX_LENGTH: 64,
+                        }
+                    ],
+                    InterfaceIPv6.DHCP: False,
+                    InterfaceIPv6.AUTOCONF: False,
+                    InterfaceIPv6.ENABLED: True,
+                },
             },
-        },
-        {
-            Interface.NAME: "eth2",
-            Interface.STATE: InterfaceState.UP,
-            Interface.TYPE: InterfaceType.ETHERNET,
-            Interface.IPV4: {
-                InterfaceIPv4.ADDRESS: [
-                    {
-                        InterfaceIPv4.ADDRESS_IP: "198.51.100.1",
-                        InterfaceIPv4.ADDRESS_PREFIX_LENGTH: 24,
-                    }
-                ],
-                InterfaceIPv4.DHCP: False,
-                InterfaceIPv4.ENABLED: True,
-            },
-            Interface.IPV6: {
-                InterfaceIPv6.ADDRESS: [
-                    {
-                        InterfaceIPv6.ADDRESS_IP: "2001:db8:2::1",
-                        InterfaceIPv6.ADDRESS_PREFIX_LENGTH: 64,
-                    }
-                ],
-                InterfaceIPv6.DHCP: False,
-                InterfaceIPv6.AUTOCONF: False,
-                InterfaceIPv6.ENABLED: True,
-            },
-        },
-    ]
+        ]
+    )
 
 
 def _gen_default_gateway_route():
-    return [
-        {
-            Route.DESTINATION: "0.0.0.0/0",
-            Route.METRIC: 200,
-            Route.NEXT_HOP_ADDRESS: "192.0.2.1",
-            Route.NEXT_HOP_INTERFACE: "eth1",
-        },
-        {
-            Route.DESTINATION: "::/0",
-            Route.METRIC: 201,
-            Route.NEXT_HOP_ADDRESS: "2001:db8:2::f",
-            Route.NEXT_HOP_INTERFACE: "eth1",
-        },
-    ]
+    return dual_stack_routes(
+        [
+            {
+                Route.DESTINATION: "0.0.0.0/0",
+                Route.METRIC: 200,
+                Route.NEXT_HOP_ADDRESS: "192.0.2.1",
+                Route.NEXT_HOP_INTERFACE: "eth1",
+            },
+            {
+                Route.DESTINATION: "::/0",
+                Route.METRIC: 201,
+                Route.NEXT_HOP_ADDRESS: "2001:db8:2::f",
+                Route.NEXT_HOP_INTERFACE: "eth1",
+            },
+        ]
+    )
 
 
 @pytest.fixture
@@ -434,7 +462,6 @@ def test_nmstatectl_show_dns(static_dns):
     )
 
 
-@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver
 def test_dns_edit_nameserver_with_static_gateway_genconf(dns_config):
@@ -655,8 +682,7 @@ def test_purge_dns_with_empty_server_and_search(static_dns):
 @pytest.mark.ipv6
 @pytest.mark.kernel
 def test_kernel_mode_dns_and_purge():
-    desired_state = load_yaml(
-        """---
+    desired_state = load_yaml("""---
         dns-resolver:
           config:
             search:
@@ -670,8 +696,7 @@ def test_kernel_mode_dns_and_purge():
             options:
             - debug
             - rotate
-        """
-    )
+        """)
     with disable_service("NetworkManager"):
         libnmstate.apply(desired_state, kernel_only=True)
         cur_state = libnmstate.show(kernel_only=True)
@@ -684,12 +709,10 @@ def test_kernel_mode_dns_and_purge():
             == desired_state[DNS.KEY][DNS.CONFIG]
         )
 
-        desired_state = load_yaml(
-            """---
+        desired_state = load_yaml("""---
             dns-resolver:
               config: {}
-            """
-        )
+            """)
         libnmstate.apply(desired_state, kernel_only=True)
         cur_state = libnmstate.show(kernel_only=True)
         assert not cur_state[DNS.KEY][DNS.CONFIG]
