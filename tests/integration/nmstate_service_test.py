@@ -132,6 +132,7 @@ def nmstate_etc_config():
     )
 
 
+@pytest.mark.ipv6
 def test_nmstate_service_apply(nmstate_etc_config, conf_do_not_delete_applied):
     exec_cmd("systemctl restart nmstate".split(), check=True)
 
@@ -199,6 +200,7 @@ def test_nmstate_service_without_etc_folder():
     exec_cmd("nmstatectl service".split(), check=True)
 
 
+@pytest.mark.ipv6
 def test_nmstate_service_remove_applied_file_by_default(nmstate_etc_config):
     exec_cmd("systemctl restart nmstate".split(), check=True)
 
