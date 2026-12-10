@@ -228,6 +228,7 @@ def test_external_managed_veth_with_static_ip(
     assert retry_till_true_or_timeout(10, _has_static_ipv6)
 
 
+@pytest.mark.ipv6
 def test_bring_unmanaged_iface_down(unmanged_dummy1_with_static_ip):
     libnmstate.apply(
         {
@@ -242,6 +243,7 @@ def test_bring_unmanaged_iface_down(unmanged_dummy1_with_static_ip):
     assert_absent(DUMMY1)
 
 
+@pytest.mark.ipv6
 def test_mark_unmanaged_iface_absent(unmanged_dummy1_with_static_ip):
     libnmstate.apply(
         {

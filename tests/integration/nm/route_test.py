@@ -421,6 +421,7 @@ def unmanged_dummy1_with_static_routes():
 
 
 # https://issues.redhat.com/browse/RHEL-107130
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_show_route_as_ignored(unmanged_dummy1_with_static_routes):
     cur_state = libnmstate.show()
@@ -436,6 +437,7 @@ def test_show_route_as_ignored(unmanged_dummy1_with_static_routes):
         assert found
 
 
+@pytest.mark.ipv6
 def test_apply_static_routes_to_ignored_iface(
     unmanged_dummy1_with_static_routes,
 ):
@@ -461,6 +463,7 @@ def test_apply_static_routes_to_ignored_iface(
         )
 
 
+@pytest.mark.ipv6
 def test_apply_absent_routes_to_ignored_iface(
     unmanged_dummy1_with_static_routes,
 ):
@@ -595,6 +598,7 @@ def eth1_with_static_ip_and_other_protocol_addr(eth1_up):
     yield
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @pytest.mark.skipif(
     nm_version_int() < version_str_to_int("1.54.4"),

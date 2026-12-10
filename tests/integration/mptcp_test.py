@@ -64,6 +64,7 @@ def eth1_with_static_ip(eth1_up):
     yield desired_state
 
 
+@pytest.mark.ipv6
 @pytest.mark.parametrize(
     "mptcp_flags",
     [
@@ -129,6 +130,7 @@ def test_enable_mptcp_flags_and_remove(eth1_with_static_ip, mptcp_flags):
     assertlib.assert_state_match(expected_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.parametrize(
     "mptcp_flags",
     [

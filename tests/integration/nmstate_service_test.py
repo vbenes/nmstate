@@ -262,6 +262,7 @@ def eth1_with_static_ip(eth1_up):
     yield desired_state
 
 
+@pytest.mark.ipv6
 def test_nmstate_service_override(
     eth1_with_static_ip,
     conf_override,

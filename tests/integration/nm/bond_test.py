@@ -199,6 +199,7 @@ def vlan_is_up_with_ip():
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 # Detailed context is https://bugzilla.redhat.com/show_bug.cgi?id=2207690
 def test_vlan_over_bond_reconnect_on_link_revive(

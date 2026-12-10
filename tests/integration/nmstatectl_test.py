@@ -290,6 +290,7 @@ def test_manual_confirmation(eth1_up):
         assertlib.assert_state(CONFIRMATION_TEST_STATE)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_manual_rollback(eth1_up):
     """I can manually roll back a state."""
@@ -301,6 +302,7 @@ def test_manual_rollback(eth1_up):
         assertlib.assert_state(clean_state)
 
 
+@pytest.mark.ipv6
 def test_dual_change(eth1_up):
     """
     I cannot apply a state without confirming/rolling back the state change.
@@ -319,6 +321,7 @@ def test_dual_change(eth1_up):
             assertlib.assert_state(clean_state)
 
 
+@pytest.mark.ipv6
 def test_automatic_rollback(eth1_up):
     """If I do not confirm the state, it is automatically rolled back."""
 
@@ -425,6 +428,7 @@ def eth1_with_static_route_and_rule(eth1_up):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_show_iface_include_route_and_rule(eth1_with_static_route_and_rule):
     desired_state = eth1_with_static_route_and_rule
@@ -486,6 +490,7 @@ def test_format_command():
 
 
 # --override-iface is deprecated
+@pytest.mark.ipv6
 def test_cli_apply_with_override_iface(eth1_with_static_route_and_rule):
     with NamedTemporaryFile() as fd:
         fd.write(

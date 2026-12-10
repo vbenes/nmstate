@@ -178,6 +178,7 @@ def auto_eth1(eth1_up):
     libnmstate.apply({DNS.KEY: {DNS.CONFIG: {}}})
 
 
+@pytest.mark.ipv6
 def test_static_dns_search_with_auto_dns(auto_eth1):
     libnmstate.apply(
         {
@@ -228,6 +229,7 @@ def static_dns():
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.skipif(
     nm_minor_version() <= 47,
     reason="NM 1.47- does not support checkpoint on global dns",
@@ -324,6 +326,7 @@ def test_write_both_global_dns_and_iface_dns(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-102333
+@pytest.mark.ipv6
 def test_set_dns_search_only_in_down_iface(auto_eth1, eth2_up):
     # Add a DNS search domain to a down interface
     cmdlib.exec_cmd("nmcli device down eth2".split(), check=True)
