@@ -132,6 +132,7 @@ def test_add_static_routes(static_eth1_with_routes):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_route_without_next_hop_address(eth1_up):
     routes = [
@@ -156,6 +157,7 @@ def test_add_static_route_without_next_hop_address(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_route_with_route_type(eth1_up):
     route = [
@@ -272,6 +274,7 @@ def test_route_type_with_next_hop_interface(eth1_up):
         libnmstate.apply(state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_route_with_route_type_multiple_times(eth1_up):
     routes = [
@@ -382,6 +385,7 @@ def test_add_gateway(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 def test_add_static_route_with_route_src(eth1_up):
     routes = [
         {
@@ -891,6 +895,7 @@ def test_add_and_remove_ipv4_link_local_route(eth1_static_gateway_dns):
     assert IPV4_ADDRESS2 not in routes_output
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_cwnd(eth1_up):
     routes = [
@@ -917,6 +922,7 @@ def test_add_route_with_cwnd(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_delete_route_with_cwnd(eth1_up):
     routes = [
@@ -947,6 +953,7 @@ def test_delete_route_with_cwnd(eth1_up):
     assert_routes_missing(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_remove_and_add_route_with_cwnd(eth1_up):
     libnmstate.apply(
@@ -993,6 +1000,7 @@ def test_remove_and_add_route_with_cwnd(eth1_up):
     assert_routes(expected_routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_cwnd_without_lock_means_cwnd_none(eth1_up):
     libnmstate.apply({Interface.KEY: [ETH1_INTERFACE_STATE]})
@@ -2343,6 +2351,7 @@ def test_kernel_mode_static_route_and_remove(cleanup_veth1_kernel_mode):
 
 # https://issues.redhat.com/browse/RHEL-64707
 # ip_monitor_assert_stable_link_up doesn't work with ethernet, use dummy
+@pytest.mark.ipv6
 @ip_monitor_assert_stable_link_up("dummy0")
 def test_apply_routes_twice_only_reapplies(dummy0_up):
     dummy0_state = dummy0_up[Interface.KEY][0]
@@ -2378,6 +2387,7 @@ def test_apply_routes_twice_only_reapplies(dummy0_up):
 
 
 # https://issues.redhat.com/browse/RHEL-59589
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_initcwnd_and_initrwnd(eth1_up):
     routes = [
@@ -2407,6 +2417,7 @@ def test_add_route_with_initcwnd_and_initrwnd(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-80418
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_mtu(eth1_up):
     routes = [
@@ -2564,6 +2575,7 @@ def test_route_delete_next_hop_iface_by_profile_name(
 
 
 # https://issues.redhat.com/browse/RHEL-80418
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_quickack(eth1_up):
     routes = [
@@ -2590,6 +2602,7 @@ def test_add_route_with_quickack(eth1_up):
     assert_routes(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_lock_mtu(eth1_up):
     routes = [
@@ -2619,6 +2632,7 @@ def test_add_route_with_lock_mtu(eth1_up):
 
 
 # https://github.com/nmstate/nmstate/issues/2881
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_route_with_advmss(eth1_up):
     routes = [
@@ -2646,6 +2660,7 @@ def test_add_route_with_advmss(eth1_up):
 
 
 # https://issues.redhat.com/browse/RHEL-107130
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_ignored_routes_to_ignored_iface(eth1_static_ip):
     routes = [
@@ -2683,6 +2698,7 @@ def test_apply_ignored_routes_to_ignored_iface(eth1_static_ip):
 
 
 # https://issues.redhat.com/browse/RHEL-107130
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_apply_ignored_routes_to_iface(eth1_static_ip):
     routes = [
