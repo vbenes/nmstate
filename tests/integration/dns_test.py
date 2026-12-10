@@ -56,6 +56,7 @@ def dns_test_env(eth1_up, eth2_up):
     libnmstate.apply(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver
 def test_dns_edit_nameserver_with_static_gateway(dns_config):
@@ -102,6 +103,7 @@ def test_dns_edit_ipv6_nameserver_before_ipv4():
     assert dns_config == current_state[DNS.KEY][DNS.CONFIG]
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @pytest.mark.parametrize(
     "dns_servers",
@@ -149,6 +151,7 @@ def test_dns_edit_3_more_nameservers(dns_servers):
     assert dns_config == current_state[DNS.KEY][DNS.CONFIG]
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @pytest.mark.parametrize(
     "empty_dns_config",
@@ -390,6 +393,7 @@ def static_dns(eth1_up):
     libnmstate.apply({DNS.KEY: {DNS.CONFIG: {}}})
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_change_dns_search_only(static_dns):
     desired_state = {
@@ -403,6 +407,7 @@ def test_change_dns_search_only(static_dns):
     }
 
 
+@pytest.mark.ipv6
 def test_change_dns_server_only(static_dns):
     desired_state = {
         DNS.KEY: {
@@ -419,6 +424,7 @@ def test_change_dns_server_only(static_dns):
     }
 
 
+@pytest.mark.ipv6
 def test_nmstatectl_show_dns(static_dns):
     rc, out, err = cmdlib.exec_cmd("nmstatectl show --json".split())
     assert rc == 0
@@ -428,6 +434,7 @@ def test_nmstatectl_show_dns(static_dns):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @parametrize_ip_ver
 def test_dns_edit_nameserver_with_static_gateway_genconf(dns_config):
@@ -441,6 +448,7 @@ def test_dns_edit_nameserver_with_static_gateway_genconf(dns_config):
         assert dns_config == current_state[DNS.KEY][DNS.CONFIG]
 
 
+@pytest.mark.ipv6
 def test_move_dns_from_port_to_controller(static_dns, eth2_up):
     with bond_interface(
         name=TEST_BOND0, port=["eth1", "eth2"], create=False
@@ -465,6 +473,7 @@ def test_move_dns_from_port_to_controller(static_dns, eth2_up):
         libnmstate.apply({DNS.KEY: {DNS.CONFIG: {}}})
 
 
+@pytest.mark.ipv6
 def test_changed_dns_from_port_to_controller(static_dns, eth2_up):
     with bond_interface(
         name=TEST_BOND0, port=["eth1", "eth2"], create=False
@@ -509,6 +518,7 @@ def test_uncompare_dns_servers(static_dns):
     assert "::ffff:192.0.2.1" in current_state[DNS.KEY][DNS.CONFIG][DNS.SERVER]
 
 
+@pytest.mark.ipv6
 def test_set_and_remove_dns_options(static_dns):
     old_state = static_dns
     desired_state = yaml.load(
@@ -535,6 +545,7 @@ def test_set_and_remove_dns_options(static_dns):
     )
 
 
+@pytest.mark.ipv6
 def test_set_invalid_dns_options(static_dns):
     desired_state = yaml.load(
         """---
@@ -551,6 +562,7 @@ def test_set_invalid_dns_options(static_dns):
         libnmstate.apply(desired_state)
 
 
+@pytest.mark.ipv6
 def test_set_dns_option_with_value(static_dns):
     desired_state = yaml.load(
         """---
@@ -568,6 +580,7 @@ def test_set_dns_option_with_value(static_dns):
     assert "ndots:9" in current_state[DNS.KEY][DNS.CONFIG][DNS.OPTIONS]
 
 
+@pytest.mark.ipv6
 def test_invalid_dns_option_with_value(static_dns):
     desired_state = yaml.load(
         """---
@@ -596,6 +609,7 @@ def static_dns_with_options(static_dns):
     libnmstate.apply(desired_state)
 
 
+@pytest.mark.ipv6
 def test_remove_all_dns_options(static_dns_with_options):
     pre_apply_state = libnmstate.show()
 
@@ -620,6 +634,7 @@ def test_remove_all_dns_options(static_dns_with_options):
     )
 
 
+@pytest.mark.ipv6
 def test_purge_dns_full_config(static_dns_with_options):
     desired_state = {DNS.KEY: {DNS.CONFIG: {}}}
     libnmstate.apply(desired_state)
@@ -628,6 +643,7 @@ def test_purge_dns_full_config(static_dns_with_options):
     assert not current_state[DNS.KEY][DNS.CONFIG]
 
 
+@pytest.mark.ipv6
 def test_purge_dns_with_empty_server_and_search(static_dns):
     desired_state = {DNS.KEY: {DNS.CONFIG: {DNS.SERVER: [], DNS.SEARCH: []}}}
     libnmstate.apply(desired_state)
@@ -700,6 +716,7 @@ def down_eth1_eth2_with_dns(static_dns):
 
 
 # https://issues.redhat.com/browse/RHEL-102333
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_do_not_activate_down_iface_with_dns_when_purging(
     down_eth1_eth2_with_dns,

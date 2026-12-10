@@ -849,6 +849,7 @@ def test_ignore_invalid_ip_on_absent_interface(eth1_up):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_preserve_ip_conf_if_not_mentioned(setup_eth1_static_ip):
     desired_state = setup_eth1_static_ip
@@ -953,6 +954,7 @@ def test_merge_ip_enabled_property_from_current(setup_eth1_static_ip):
     assertlib.assert_state_match(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.skipif(
     nm_minor_version() < 54,
     reason="NetworkManager 1.54- does not support configuring per-device "
@@ -991,6 +993,7 @@ def test_ipv4_sysctl_forwarding(setup_eth1_static_ip):
     assertlib.assert_state_match(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.skipif(
     nm_minor_version() >= 53,
     reason="On NM < 1.53, attempting to set per-interface IPv4 forwarding "

@@ -818,6 +818,7 @@ def test_dhcp_on_bridge0(dhcpcli_up_with_dynamic_ip):
     assert origin_ipv6_state == new_ipv6_state
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_port_ipaddr_learned_via_dhcp_added_as_static_to_linux_bridge(
     dhcpcli_up,
@@ -1677,6 +1678,7 @@ def test_enable_dhcp_with_no_server(dummy00):
     assertlib.assert_state_match(desired_state)
 
 
+@pytest.mark.ipv6
 def test_show_running_config_does_not_include_auto_config(
     dhcpcli_up_with_dynamic_ip,
 ):
@@ -1737,6 +1739,7 @@ def test_dhcpv6_duid(dhcpcli_up_with_dynamic_ip, duid_type):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.parametrize(
     "client_id_type",
     ["ll", "iaid+duid", "0f:66:55:BC:73:4D"],

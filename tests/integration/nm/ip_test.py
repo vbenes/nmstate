@@ -55,6 +55,7 @@ def eth1_up_with_auto_ip(eth1_up):
     yield iface_state
 
 
+@pytest.mark.ipv6
 def test_get_applied_config_for_dhcp_state_with_dhcp_disabled_on_disk(
     eth1_up_with_auto_ip,
 ):
@@ -92,6 +93,7 @@ def eth1_up_with_static_ip_and_route_by_iproute():
     cmdlib.exec_cmd("nmcli c del eth1".split())
 
 
+@pytest.mark.ipv6
 def test_preserve_static_routes_created_by_iproute(
     eth1_up_with_static_ip_and_route_by_iproute,
 ):
