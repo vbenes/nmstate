@@ -80,6 +80,7 @@ class TestLoopback:
 
         assert retry_till_true_or_timeout(RETRY_TIMEOUT, check_mtu, origin_mtu)
 
+    @pytest.mark.ipv6
     def test_add_more_ip_to_loopback(self, loopback_cleanup):
         desired_state = {
             Interface.KEY: [
@@ -149,6 +150,7 @@ class TestLoopback:
         ):
             libnmstate.apply(desired_state)
 
+    @pytest.mark.ipv6
     def test_disable_loopback_ipv6_is_rejected(self, loopback_cleanup):
         # Disabling IPv6 on loopback is only allowed when the kernel IPv6
         # stack is disabled (e.g. booted with `ipv6.disable=1`).

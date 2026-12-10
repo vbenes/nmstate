@@ -218,6 +218,7 @@ def test_ipv4_dhcp(dhcpcli_up):
     assert _poll(_has_ipv4_classless_route)
 
 
+@pytest.mark.ipv6
 def test_ipv6_dhcp_only(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -241,6 +242,7 @@ def test_ipv6_dhcp_only(dhcpcli_up):
     assert not _has_ipv6_auto_extra_route()
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_ipv6_dhcp_and_autoconf(dhcpcli_up):
     desired_state = dhcpcli_up
@@ -263,6 +265,7 @@ def test_ipv6_dhcp_and_autoconf(dhcpcli_up):
     assert _poll(_has_ipv6_auto_nameserver)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_static_ip_with_auto_ip_enabled(dhcpcli_up):
     ipv4_state = _create_ipv4_state(enabled=True, dhcp=True)
@@ -414,6 +417,7 @@ def test_ipv4_dhcp_set_table_id(dhcpcli_up):
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 def test_ipv6_dhcp_set_table_id_without_autoconf(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -432,6 +436,7 @@ def test_ipv6_dhcp_set_table_id_without_autoconf(dhcpcli_up):
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 def test_ipv6_dhcp_set_table_id_with_autoconf(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -450,6 +455,7 @@ def test_ipv6_dhcp_set_table_id_with_autoconf(dhcpcli_up):
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_change_auto_route_table_id_clears_old_kernel_routes(dhcpcli_up):
     """
@@ -520,6 +526,7 @@ def test_change_auto_route_table_id_clears_old_kernel_routes(dhcpcli_up):
     assert _poll(_has_no_iface_route_in_table, 6, 1000)
 
 
+@pytest.mark.ipv6
 def test_ipv6_dhcp_and_autoconf_ignore_gateway(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -542,6 +549,7 @@ def test_ipv6_dhcp_and_autoconf_ignore_gateway(dhcpcli_up):
     assert not _has_ipv6_auto_gateway()
 
 
+@pytest.mark.ipv6
 def test_ipv6_dhcp_and_autoconf_ignore_dns(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -564,6 +572,7 @@ def test_ipv6_dhcp_and_autoconf_ignore_dns(dhcpcli_up):
     assert not _has_ipv6_auto_nameserver()
 
 
+@pytest.mark.ipv6
 def test_ipv6_dhcp_and_autoconf_ignore_routes(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -625,6 +634,7 @@ def test_ipv4_dhcp_off_and_option_on(dhcpcli_up):
     assert not _has_ipv4_classless_route()
 
 
+@pytest.mark.ipv6
 def test_ipv6_dhcp_off_and_option_on(dhcpcli_up):
     """
     AUTO_ROUTES, AUTO_DNS and AUTO_GATEWAY should be silently ignored when
@@ -705,6 +715,7 @@ def test_ipv4_dhcp_switch_on_to_off(dhcpcli_up):
     assert not _has_ipv4_classless_route()
 
 
+@pytest.mark.ipv6
 def test_ipv6_dhcp_switch_on_to_off(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -745,6 +756,7 @@ def test_ipv6_dhcp_switch_on_to_off(dhcpcli_up):
     assert not _has_ipv6_auto_nameserver()
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_dhcp_on_bridge0(dhcpcli_up_with_dynamic_ip):
     """
@@ -865,6 +877,7 @@ def test_port_ipaddr_learned_via_dhcp_added_as_static_to_linux_bridge(
         assertlib.assert_state_match(state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.xfail(raises=NmstateNotImplementedError, strict=True)
 def test_ipv6_autoconf_only(dhcpcli_up):
     desired_state = dhcpcli_up
@@ -1183,6 +1196,7 @@ def dummy00():
     )
 
 
+@pytest.mark.ipv6
 @parametrize_ip_ver
 def test_activate_dummy_without_dhcp_service(ip_ver, dummy00):
     ifstate = dummy00
@@ -1201,6 +1215,7 @@ def test_activate_dummy_without_dhcp_service(ip_ver, dummy00):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_dummy_disable_ip_stack_with_on_going_dhcp(dummy00):
     ifstate = dummy00
@@ -1223,6 +1238,7 @@ def test_dummy_disable_ip_stack_with_on_going_dhcp(dummy00):
     )
 
 
+@pytest.mark.ipv6
 def test_dhcp4_with_static_ipv6(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -1252,6 +1268,7 @@ def test_dhcp4_with_static_ipv6(dhcpcli_up):
     assert _poll(_has_ipv4_classless_route)
 
 
+@pytest.mark.ipv6
 def test_dhcp6_and_autoconf_with_static_ipv4(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -1316,6 +1333,7 @@ def dhcpcli_up_with_static_ip(dhcpcli_up):
     yield desired_state
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_change_static_to_dhcp4_with_disabled_ipv6(dhcpcli_up_with_static_ip):
     desired_state = dhcpcli_up_with_static_ip
@@ -1337,6 +1355,7 @@ def test_change_static_to_dhcp4_with_disabled_ipv6(dhcpcli_up_with_static_ip):
     assert _poll(_has_ipv4_classless_route)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_change_static_to_dhcp6_autoconf_with_disabled_ipv4(
     dhcpcli_up_with_static_ip,
@@ -1362,6 +1381,7 @@ def test_change_static_to_dhcp6_autoconf_with_disabled_ipv4(
     assert _poll(_has_ipv6_auto_extra_route)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @pytest.mark.slow
 @parametrize_ip_ver
@@ -1379,6 +1399,7 @@ def test_dummy_existance_after_dhcp_timeout(ip_ver, dummy00):
     assertlib.assert_state({Interface.KEY: [ifstate]})
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @pytest.mark.slow
 def test_dummy_existance_after_ipv6_autoconf_timeout(dummy00):
@@ -1437,6 +1458,7 @@ def dhcpcli_up_with_static_ip_and_route(dhcpcli_up_with_static_ip):
     yield desired_state
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_static_ip_with_routes_switch_back_to_dynamic(
     dhcpcli_up_with_static_ip_and_route,
@@ -1516,6 +1538,7 @@ def eth1_with_dhcp6_no_dhcp_server():
         )
 
 
+@pytest.mark.ipv6
 def test_switch_from_dynamic_ip_without_dhcp_srv_to_static_ipv6(
     eth1_with_dhcp6_no_dhcp_server,
 ):
@@ -1546,6 +1569,7 @@ def dhcpcli_up_with_dns_cleanup(dhcpcli_up):
     apply_with_description("Clear the DNS config", {DNS.KEY: {DNS.CONFIG: {}}})
 
 
+@pytest.mark.ipv6
 def test_dynamic_ip_with_static_dns(dhcpcli_up_with_dns_cleanup, clean_state):
     iface_state = {
         Interface.NAME: DHCP_CLI_NIC,
@@ -1635,6 +1659,7 @@ def _remove_ip_mptcp_flags(addresses):
         addr.pop(InterfaceIP.MPTCP_FLAGS, None)
 
 
+@pytest.mark.ipv6
 def test_enable_dhcp_with_no_server(dummy00):
     iface_info = dummy00
     iface_info[Interface.IPV4] = _create_ipv4_state(enabled=True, dhcp=True)
@@ -1686,6 +1711,7 @@ def test_show_running_config_does_not_include_auto_config(
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.parametrize(
     "duid_type",
     ["llt", "ll", "0f:66:55:BC:73:4D"],
@@ -1735,6 +1761,7 @@ def test_dhcpv4_client_id(dhcpcli_up_with_dynamic_ip, client_id_type):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.parametrize(
     "addr_gen_mode",
     [
@@ -1762,6 +1789,7 @@ def test_auto6_addr_gen_mode(dhcpcli_up_with_dynamic_ip, addr_gen_mode):
     )
 
 
+@pytest.mark.ipv6
 def test_hide_addr_gen_mode_if_ipv6_disabled(dhcpcli_up_with_dynamic_ip):
     apply_with_description(
         "configure the ethernet device dhcpcli with IPv6 disabled",
@@ -1783,6 +1811,7 @@ def test_hide_addr_gen_mode_if_ipv6_disabled(dhcpcli_up_with_dynamic_ip):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @pytest.mark.parametrize(
     "wait_ip",
@@ -1818,6 +1847,7 @@ def test_wait_ip(eth1_up, wait_ip):
     )
 
 
+@pytest.mark.ipv6
 def test_auto_route_metric(dhcpcli_up_with_dynamic_ip):
     apply_with_description(
         "Configure the ethernet device dhcpcli with IPv4 auto-route-metric "
@@ -1856,6 +1886,7 @@ def _has_auto_route_with_desired_metric(family, metric):
         return False
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_ipv6_link_local_dns_srv(dhcpcli_up_with_dynamic_ip):
     apply_with_description(
@@ -1948,11 +1979,13 @@ def dhcpcli_with_ipv6_token(dhcpcli_up):
     yield
 
 
+@pytest.mark.ipv6
 def test_set_ipv6_token(dhcpcli_with_ipv6_token):
     assert _poll(_has_dhcpv6_addr)
     assert _has_ipv6_token_addr(TEST_IPV6_TOKEN)
 
 
+@pytest.mark.ipv6
 def test_remove_ipv6_token_with_empty_str(dhcpcli_with_ipv6_token):
     apply_with_description(
         "Configure the ethernet device dhcpcli to have the IPv6 token ::",
@@ -1977,6 +2010,7 @@ def test_remove_ipv6_token_with_empty_str(dhcpcli_with_ipv6_token):
     assert not _has_ipv6_token_addr(TEST_IPV6_TOKEN)
 
 
+@pytest.mark.ipv6
 def test_remove_ipv6_token_with_all_zero(dhcpcli_with_ipv6_token):
     apply_with_description(
         "Configure the ethernet device dhcpcli to have the IPv6 token ::",
@@ -2001,6 +2035,7 @@ def test_remove_ipv6_token_with_all_zero(dhcpcli_with_ipv6_token):
     assert not _has_ipv6_token_addr(TEST_IPV6_TOKEN)
 
 
+@pytest.mark.ipv6
 def test_set_ipv6_token_with_none_compact_format(dhcpcli_with_ipv6_token):
     libnmstate.apply(
         {
@@ -2024,6 +2059,7 @@ def test_set_ipv6_token_with_none_compact_format(dhcpcli_with_ipv6_token):
     assert _has_ipv6_token_addr(TEST_IPV6_TOKEN)
 
 
+@pytest.mark.ipv6
 def test_change_ipv6_token(dhcpcli_with_ipv6_token):
     apply_with_description(
         "Configure the ethernet device dhcpcli with the IPv6 token "
@@ -2049,6 +2085,7 @@ def test_change_ipv6_token(dhcpcli_with_ipv6_token):
     assert _has_ipv6_token_addr(TEST_IPV6_TOKEN2)
 
 
+@pytest.mark.ipv6
 def test_ipv6_token_ignored_when_autoconf_off(dhcpcli_with_ipv6_token):
     apply_with_description(
         "Configure the ethernet device dhcpcli to have the DHCPv6 disabled, "
@@ -2071,6 +2108,7 @@ def test_ipv6_token_ignored_when_autoconf_off(dhcpcli_with_ipv6_token):
     )
 
 
+@pytest.mark.ipv6
 def test_desired_ipv6_token_with_autoconf_off(dhcpcli_with_ipv6_token):
     with pytest.raises(NmstateValueError):
         libnmstate.apply(
@@ -2093,6 +2131,7 @@ def test_desired_ipv6_token_with_autoconf_off(dhcpcli_with_ipv6_token):
         )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_auto_iface_with_static_routes(dhcp_env):
     static_routes = [
@@ -2147,6 +2186,7 @@ def test_auto_iface_with_static_routes(dhcp_env):
     assert current_config_routes[1][Route.NEXT_HOP_ADDRESS] == DHCP_SRV_IP4
 
 
+@pytest.mark.ipv6
 def test_switch_auto_to_static_with_dynamic_ips(dhcpcli_up):
     desired_state = dhcpcli_up
     dhcp_cli_desired_state = desired_state[Interface.KEY][0]
@@ -2200,6 +2240,7 @@ def test_switch_auto_to_static_with_dynamic_ips(dhcpcli_up):
     assert _poll(_has_dhcpv6_addr_as_static)
 
 
+@pytest.mark.ipv6
 def test_set_dhcp_fqdn_and_remove(dhcpcli_up):
     desired_state = {
         Interface.KEY: [
@@ -2268,6 +2309,7 @@ def test_set_dhcp_fqdn_and_remove(dhcpcli_up):
     assertlib.assert_state_match(desired_state)
 
 
+@pytest.mark.ipv6
 def test_dhcp_hostname_with_send_host_off(dhcpcli_up):
     desired_state = {
         Interface.KEY: [
@@ -2308,6 +2350,7 @@ def test_dhcp_hostname_with_send_host_off(dhcpcli_up):
     assertlib.assert_state_match(desired_state)
 
 
+@pytest.mark.ipv6
 def test_set_dhcp_host_name_and_remove(dhcpcli_up):
     desired_state = {
         Interface.KEY: [
@@ -2342,6 +2385,7 @@ def test_set_dhcp_host_name_and_remove(dhcpcli_up):
     assertlib.assert_state_match(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_auto_ip_with_pre_exist_address_without_dhcp_srv(eth1_up):
     ipv4_state = _create_ipv4_state(enabled=True, dhcp=True)
@@ -2378,6 +2422,7 @@ def test_auto_ip_with_pre_exist_address_without_dhcp_srv(eth1_up):
     )
 
 
+@pytest.mark.ipv6
 def test_append_static_dns_before_auto_dns(dhcpcli_up_with_dns_cleanup):
     ipv4_state = _create_ipv4_state(enabled=True, dhcp=True, auto_dns=True)
     ipv6_state = _create_ipv6_state(
@@ -2417,6 +2462,7 @@ def test_append_static_dns_before_auto_dns(dhcpcli_up_with_dns_cleanup):
 
 
 # https://issues.redhat.com/browse/CNV-34844
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_static_ipv6_route_not_covert_auto_ip(dhcpcli_up_with_dynamic_ip):
     iface_state = dhcpcli_up_with_dynamic_ip[Interface.KEY][0]

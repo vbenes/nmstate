@@ -348,6 +348,7 @@ def test_add_iface_with_same_static_ipv4_address_to_existing(
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_ipv6_with_full_state(eth1_up):
     desired_state = statelib.show_only(("eth1",))
@@ -374,6 +375,7 @@ def test_add_static_ipv6_with_full_state(eth1_up):
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 def test_add_static_ipv6_with_link_local(eth1_up):
     desired_state = statelib.show_only(("eth1",))
     eth1_desired_state = desired_state[Interface.KEY][0]
@@ -409,6 +411,7 @@ def test_add_static_ipv6_with_link_local(eth1_up):
     )
 
 
+@pytest.mark.ipv6
 def test_add_static_ipv6_with_link_local_only(eth1_up):
     desired_state = statelib.show_only(("eth1",))
     eth1_desired_state = desired_state[Interface.KEY][0]
@@ -444,6 +447,7 @@ def test_add_static_ipv6_with_link_local_only(eth1_up):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_ipv6_with_no_address(eth1_up):
     desired_state = statelib.show_only(("eth1",))
@@ -473,6 +477,7 @@ def test_add_static_ipv6_with_no_address(eth1_up):
     assert retry_till_true_or_timeout(10, _has_link_local)
 
 
+@pytest.mark.ipv6
 def test_add_static_ipv6_with_min_state(eth2_up):
     desired_state = {
         Interface.KEY: [
@@ -501,6 +506,7 @@ def test_add_static_ipv6_with_min_state(eth2_up):
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_disable_static_ipv6(setup_dummy1_ipv6):
     desired_state = {
@@ -521,6 +527,7 @@ def test_disable_static_ipv6(setup_dummy1_ipv6):
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_disable_static_ipv6_and_rollback(setup_dummy1_ipv6):
     desired_state = {
@@ -545,6 +552,7 @@ def test_disable_static_ipv6_and_rollback(setup_dummy1_ipv6):
     assertlib.assert_state(setup_dummy1_ipv6)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_enable_ipv6_and_rollback_to_disable_ipv6(setup_dummy1_ipv6_disable):
     desired_state = {
@@ -577,6 +585,7 @@ def test_enable_ipv6_and_rollback_to_disable_ipv6(setup_dummy1_ipv6_disable):
     assertlib.assert_state(setup_dummy1_ipv6_disable)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_edit_static_ipv6_address_and_prefix(setup_dummy1_ipv6):
     dummy1_setup = setup_dummy1_ipv6[Interface.KEY][0]
@@ -620,6 +629,7 @@ def test_edit_static_ipv6_address_and_prefix(setup_dummy1_ipv6):
     )
 
 
+@pytest.mark.ipv6
 def test_add_ifaces_with_same_static_ipv6_address_in_one_transaction(
     eth1_up, eth2_up
 ):
@@ -667,6 +677,7 @@ def test_add_ifaces_with_same_static_ipv6_address_in_one_transaction(
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 def test_add_iface_with_same_static_ipv6_address_to_existing(
     setup_dummy1_ipv6, eth2_up
 ):
@@ -697,6 +708,7 @@ def test_add_iface_with_same_static_ipv6_address_to_existing(
     assertlib.assert_state(desired_state)
 
 
+@pytest.mark.ipv6
 def test_add_iface_with_static_ipv6_expanded_format(eth1_up):
     ipv6_addr_lead_zeroes = "2001:0db8:85a3:0000:0000:8a2e:0370:7331"
     desired_state = {
@@ -740,6 +752,7 @@ def test_modify_ipv4_with_reapply(setup_dummy1_ipv4):
     assertlib.assert_state(setup_dummy1_ipv4)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @ip_monitor_assert_stable_link_up(DUMMY1)
 def test_modify_ipv6_with_reapply(setup_dummy1_ipv6):
@@ -755,6 +768,7 @@ def test_modify_ipv6_with_reapply(setup_dummy1_ipv6):
     assertlib.assert_state(setup_dummy1_ipv6)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_get_ip_address_from_unmanaged_dummy():
     with nm_unmanaged_dummy(DUMMY1):
@@ -803,6 +817,7 @@ def test_get_ip_address_from_unmanaged_dummy():
         )
 
 
+@pytest.mark.ipv6
 def test_ignore_invalid_ip_on_absent_interface(eth1_up):
     libnmstate.apply(
         {
@@ -849,6 +864,7 @@ def test_preserve_ip_conf_if_not_mentioned(setup_eth1_static_ip):
     assertlib.assert_state_match(desired_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.kernel
 def test_static_ip_kernel_mode():
     desired_state = {
@@ -906,6 +922,7 @@ def test_static_ip_kernel_mode():
         )
 
 
+@pytest.mark.ipv6
 def test_merge_ip_enabled_property_from_current(setup_eth1_static_ip):
     desired_state = {
         Interface.KEY: [
@@ -1041,6 +1058,7 @@ def test_preserve_ipv4_addresses_order(eth1_up):
     assert ip_addrs[1] == IPV4_ADDRESS1
 
 
+@pytest.mark.ipv6
 def test_preserve_ipv6_addresses_order(eth1_up):
     desired_state = {
         Interface.KEY: [
@@ -1075,6 +1093,7 @@ def test_preserve_ipv6_addresses_order(eth1_up):
     assert ip_addrs[1] == IPV6_ADDRESS1
 
 
+@pytest.mark.ipv6
 def test_remove_all_ip_address(setup_eth1_static_ip):
     desired_state = {
         Interface.KEY: [
@@ -1185,6 +1204,7 @@ def cleanup_veth1_kernel_mode():
 
 
 # TODO(Gris): kernel mode cannot remove IP address yet
+@pytest.mark.ipv6
 @pytest.mark.kernel
 def test_kernel_mode_static_ip(cleanup_veth1_kernel_mode):
     desired_state = load_yaml(
@@ -1219,6 +1239,7 @@ def test_kernel_mode_static_ip(cleanup_veth1_kernel_mode):
     assertlib.assert_state_match(desired_state, kernel_only=True)
 
 
+@pytest.mark.ipv6
 @pytest.mark.kernel
 def test_kernel_mode_change_static_ip(cleanup_veth1_kernel_mode):
     desired_state = load_yaml(
@@ -1315,6 +1336,7 @@ def test_kernel_mode_change_static_ip(cleanup_veth1_kernel_mode):
     assertlib.assert_state_match(new_desired_state, kernel_only=True)
 
 
+@pytest.mark.ipv6
 def test_ignore_ip_addr_with_other_protocol(eth1_up):
     desired_state = load_yaml(
         """---

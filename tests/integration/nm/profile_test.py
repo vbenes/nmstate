@@ -437,6 +437,7 @@ def multiconnect_profile_with_ip_disabled(eth1_up):
 
 # We cannot use eth1_up which create a dedicate profile for eth1.
 # In order to test the multiconnect feature, we should do it manually.
+@pytest.mark.ipv6
 def test_set_static_ip_with_multiconnect_profile(
     multiconnect_profile_with_ip_disabled,
 ):

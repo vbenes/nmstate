@@ -159,6 +159,7 @@ def eth1_up_with_nm_gateway(eth1_up):
     yield
 
 
+@pytest.mark.ipv6
 def test_switch_static_gateway_to_dhcp(eth1_up_with_nm_gateway):
     libnmstate.apply(
         {
@@ -249,6 +250,7 @@ def eth1_up_ipv6_flushed_with_method_ignore(eth1_up):
     cmdlib.exec_cmd("ip -6 addr flush dev eth1".split(), check=True)
 
 
+@pytest.mark.ipv6
 def test_delegate_nm_ipv6_method_ignore_to_nispor(
     eth1_up_ipv6_flushed_with_method_ignore,
 ):

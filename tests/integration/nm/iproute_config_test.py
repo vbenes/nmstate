@@ -112,6 +112,7 @@ def unmanged_dummy1_with_static_ip():
         yield
 
 
+@pytest.mark.ipv6
 def test_convert_unmanged_interface_to_managed(unmanged_dummy1_with_static_ip):
     libnmstate.apply(
         {
@@ -196,6 +197,7 @@ def external_managed_veth1_with_static_ip():
     )
 
 
+@pytest.mark.ipv6
 def test_external_managed_veth_with_static_ip(
     external_managed_veth1_with_static_ip,
 ):

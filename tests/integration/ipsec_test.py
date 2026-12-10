@@ -601,6 +601,7 @@ def test_ipsec_ipv4_libreswan_transport_mode(ipsec_srv_transport):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.xfail(
     nm_libreswan_version_int() < version_str_to_int("1.2.22"),
     reason="Need NetworkManager-libreswan 1.2.22+ to support IPv6",
@@ -639,6 +640,7 @@ def test_ipsec_ipv6_libreswan_p2p(ipsec_srv_p2p):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.xfail(
     nm_libreswan_version_int() < version_str_to_int("1.2.22"),
     reason="Need NetworkManager-libreswan 1.2.22+ to support IPv6",
@@ -684,6 +686,7 @@ def test_ipsec_ipv6_host_to_subnet(ipsec_srv_host_to_site):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.xfail(
     nm_libreswan_version_int() < version_str_to_int("1.2.31"),
     reason="Need NetworkManager-libreswan 1.2.31+ for mixed address "
@@ -898,6 +901,7 @@ def test_ipsec_dhcpv4_off_and_empty_ip_addr(
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.xfail(
     nm_libreswan_version_int() < version_str_to_int("1.2.22"),
     reason="Need NetworkManager-libreswan 1.2.22+ to support IPv6",
@@ -1234,6 +1238,7 @@ def test_ipsec_ipv4_libreswan_leftsubnets(ipsec_srv_site_to_site):
         )
 
 
+@pytest.mark.ipv6
 @pytest.mark.xfail(
     raises=NmstateVerificationError,
     reason="leftsubnets need patched NetworkManager-libreswan",

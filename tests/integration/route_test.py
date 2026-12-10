@@ -190,6 +190,7 @@ def test_add_static_route_with_route_type(eth1_up):
     assert Route.ROUTETYPE_UNREACHABLE in routes_output6
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_add_static_route_and_apply_route_absent(eth1_up):
     routes = [
@@ -444,6 +445,7 @@ def test_multiple_gateway(eth1_up):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_change_gateway(eth1_up):
     libnmstate.apply(
@@ -730,6 +732,7 @@ def test_iface_down_with_routes_in_current(eth1_up, get_routes_func):
     assert_routes_missing(routes, cur_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_static_route_with_empty_ip(eth1_up):
     eth1_state = copy.deepcopy(ETH1_INTERFACE_STATE)
@@ -818,6 +821,7 @@ def _get_routes_from_iproute(family, table):
     return out
 
 
+@pytest.mark.ipv6
 def test_remove_default_ipv6_gateway_and_revert():
     gateway1 = {
         Route.DESTINATION: "::/0",
@@ -1018,6 +1022,7 @@ def test_route_rule_add_without_from_or_to_or_family(route_rule_test_env):
         libnmstate.apply(state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_add_from_only(route_rule_test_env):
     state = route_rule_test_env
@@ -1037,6 +1042,7 @@ def test_route_rule_add_from_only(route_rule_test_env):
     _check_ip_rules(rules)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_add_to_only(route_rule_test_env):
     state = route_rule_test_env
@@ -1063,6 +1069,7 @@ def test_route_rule_add(static_eth1_with_route_rules):
     _check_ip_rules(rules)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_add_without_priority(route_rule_test_env):
     state = route_rule_test_env
@@ -1084,6 +1091,7 @@ def test_route_rule_add_without_priority(route_rule_test_env):
     _check_ip_rules(rules)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_add_without_priority_apply_twice(route_rule_test_env):
     state = route_rule_test_env
@@ -1106,6 +1114,7 @@ def test_route_rule_add_without_priority_apply_twice(route_rule_test_env):
     _check_ip_rules(rules)
 
 
+@pytest.mark.ipv6
 def test_route_rule_add_without_route_table(route_rule_test_env):
     """
     When route table is not define in route rule, the main route table will
@@ -1130,6 +1139,7 @@ def test_route_rule_add_without_route_table(route_rule_test_env):
     _check_ip_rules(rules)
 
 
+@pytest.mark.ipv6
 def test_route_rule_add_from_to_single_host(route_rule_test_env):
     """
     When route table is not define in route rule, the main route table will
@@ -1330,6 +1340,7 @@ def test_route_rule_clear_state_with_minimum_iface_state(route_rule_test_env):
     assert len(current_state[RouteRule.KEY][RouteRule.CONFIG]) == 0
 
 
+@pytest.mark.ipv6
 def test_route_rule_clear_state_with_ipv6(route_rule_test_env):
     state = route_rule_test_env
     rules = [
@@ -1346,6 +1357,7 @@ def test_route_rule_clear_state_with_ipv6(route_rule_test_env):
     assert len(current_state[RouteRule.KEY][RouteRule.CONFIG]) == 0
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_fwmark_without_fwmask(route_rule_test_env):
     state = route_rule_test_env
@@ -1367,6 +1379,7 @@ def test_route_rule_fwmark_without_fwmask(route_rule_test_env):
     _check_ip_rules(rules)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_fwmark_with_fwmask(route_rule_test_env):
     state = route_rule_test_env
@@ -1431,6 +1444,7 @@ def test_route_rule_from_all_to_all_ipv4(route_rule_test_env):
         assert _check_ip_rules(rules)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_from_all_to_all_ipv6(route_rule_test_env):
     state = route_rule_test_env
@@ -1694,6 +1708,7 @@ def eth1_static_ip(eth1_up):
     yield
 
 
+@pytest.mark.ipv6
 def test_sanitize_route_destination(eth1_static_ip):
     desired_routes = _get_ipv4_test_routes() + _get_ipv6_test_routes()
     desired_routes[0][Route.DESTINATION] = "198.51.100.1/24"
@@ -1710,6 +1725,7 @@ def test_sanitize_route_destination(eth1_static_ip):
     assert_routes(expected_routes, cur_state)
 
 
+@pytest.mark.ipv6
 def test_sanitize_route_rule_from_to(route_rule_test_env):
     state = route_rule_test_env
     rules = [
@@ -1770,6 +1786,7 @@ def test_route_rule_iif(route_rule_test_env):
     _check_ip_rules(desired_rules)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_route_rule_action(route_rule_test_env):
     desired_rules = [
@@ -1815,6 +1832,7 @@ def test_route_rule_action(route_rule_test_env):
     _check_ip_rules(desired_rules)
 
 
+@pytest.mark.ipv6
 def test_gen_conf_route_rule(eth1_up):
     desired_rules = [
         {
@@ -2063,6 +2081,7 @@ def static_eth1_with_default_priority_route_rules(route_rule_test_env):
     yield state
 
 
+@pytest.mark.ipv6
 def test_auto_choose_route_rule_priority(
     static_eth1_with_default_priority_route_rules,
 ):
@@ -2139,6 +2158,7 @@ def static_eth1_eth2_with_routes_on_same_table_id(
     yield
 
 
+@pytest.mark.ipv6
 def test_add_route_rules_with_the_same_route_table_id_on_diff_ip_stack(
     static_eth1_eth2_with_routes_on_same_table_id,
 ):
@@ -2159,6 +2179,7 @@ def test_add_route_rules_with_the_same_route_table_id_on_diff_ip_stack(
     libnmstate.apply(desired_state)
 
 
+@pytest.mark.ipv6
 def test_route_rule_suppress_prefix_length(route_rule_test_env):
     desired_state = {
         RouteRule.KEY: {
@@ -2180,6 +2201,7 @@ def test_route_rule_suppress_prefix_length(route_rule_test_env):
     _check_ip_rules(desired_state[RouteRule.KEY][RouteRule.CONFIG])
 
 
+@pytest.mark.ipv6
 def test_append_route_rule(route_rule_test_env):
     desired_state = {
         RouteRule.KEY: {
@@ -2236,6 +2258,7 @@ def cleanup_veth1_kernel_mode():
         libnmstate.apply(desired_state, kernel_only=True)
 
 
+@pytest.mark.ipv6
 @pytest.mark.kernel
 def test_kernel_mode_static_route_and_remove(cleanup_veth1_kernel_mode):
     desired_state = load_yaml(
@@ -2666,6 +2689,7 @@ def test_apply_ignored_routes_to_iface(eth1_static_ip):
     assert IPV6_ADDRESS2 not in ipv6_routes_output
 
 
+@pytest.mark.ipv6
 @pytest.mark.parametrize(
     "routes",
     [

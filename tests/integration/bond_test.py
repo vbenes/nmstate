@@ -503,6 +503,7 @@ def test_removing_port_keeps_mac_of_existing_bond(bond99_with_2_port, eth1_up):
     )
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_bond_with_empty_ipv6_static_address(eth1_up):
     extra_iface_state = {
@@ -1367,6 +1368,7 @@ interfaces:
     assertlib.assert_state_match(expected_state)
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_remove_bond_and_assign_ip_to_bond_port(bond99_with_2_port):
     desired_state = yaml.load(
@@ -1606,6 +1608,7 @@ def bond99_with_ns_ip6_target(setup_remove_bond99):
 
 
 # https://issues.redhat.com/browse/RHEL-1415
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_bond_opt_ns_ip6_target(bond99_with_ns_ip6_target):
     state = bond99_with_ns_ip6_target
@@ -1643,6 +1646,7 @@ def test_eth1_state_unknown_with_controller_port_info_preserved(
     assert not bond_state[Interface.KEY]
 
 
+@pytest.mark.ipv6
 def test_bond_disable_arp_interval_with_existing_ns_ip6_target(
     bond99_with_ns_ip6_target,
 ):

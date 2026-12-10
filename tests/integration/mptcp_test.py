@@ -174,6 +174,7 @@ def test_invalid_mptcp_flags(eth1_with_static_ip, mptcp_flags):
 
 
 # https://issues.redhat.com/browse/RHEL-38607
+@pytest.mark.ipv6
 def test_purge_mptcp_on_auto_ip_iface_with_dhcp_server(eth1_up):
     libnmstate.apply(
         {
