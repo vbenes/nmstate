@@ -210,6 +210,7 @@ class TestInfiniBand:
             cur_pkey_iface_info = current_state[Interface.KEY][0]
             assert cur_pkey_iface_info[Interface.STATE] == InterfaceState.DOWN
 
+    @pytest.mark.ipv6
     def test_change_ip_of_base_nic(self, ib_base_nic):
         desired_state = {
             Interface.KEY: [
@@ -223,6 +224,7 @@ class TestInfiniBand:
         libnmstate.apply(desired_state)
         assertlib.assert_state_match(desired_state)
 
+    @pytest.mark.ipv6
     def test_change_ip_of_pkey_nic(self, ib_pkey_nic1):
         iface_name = ib_pkey_nic1[Interface.NAME]
         desired_state = {

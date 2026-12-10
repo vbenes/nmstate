@@ -193,6 +193,7 @@ def test_static_dns_search_with_auto_dns(auto_eth1):
     assert "ipv6.dns-search:example.org,example.net" in output
 
 
+@pytest.mark.ipv6
 def test_global_dns_with_dns_options():
     try:
         libnmstate.apply(

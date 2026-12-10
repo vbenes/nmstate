@@ -132,6 +132,7 @@ def test_missing_operation():
     assert rc != cmdlib.RC_SUCCESS, cmdlib.format_exec_cmd_result(ret)
 
 
+@pytest.mark.ipv6
 def test_show_command_with_json():
     ret = cmdlib.exec_cmd(SHOW_CMD + ["--json"])
     rc, out, err = ret
@@ -142,6 +143,7 @@ def test_show_command_with_json():
     assert len(current_state[Constants.INTERFACES]) > 1
 
 
+@pytest.mark.ipv6
 def test_show_command_with_yaml_format():
     ret = cmdlib.exec_cmd(SHOW_CMD)
     rc, out, err = ret
@@ -172,6 +174,7 @@ def test_show_command_only_non_existing():
     assert len(state[Constants.INTERFACES]) == 0
 
 
+@pytest.mark.ipv6
 def test_show_command_with_long_running_config():
     ret = cmdlib.exec_cmd(SHOW_CMD + ["--running-config"])
     rc, out, err = ret
@@ -181,6 +184,7 @@ def test_show_command_with_long_running_config():
     state_match(LOOPBACK_CONFIG, current_state)
 
 
+@pytest.mark.ipv6
 def test_show_command_with_long_show_secrets():
     ret = cmdlib.exec_cmd(SHOW_CMD + ["--show-secrets"])
     rc, out, err = ret
@@ -190,6 +194,7 @@ def test_show_command_with_long_show_secrets():
     state_match(LOOPBACK_CONFIG, current_state)
 
 
+@pytest.mark.ipv6
 def test_show_command_with_short_running_config():
     ret = cmdlib.exec_cmd(SHOW_CMD + ["-r"])
     rc, out, err = ret
@@ -199,6 +204,7 @@ def test_show_command_with_short_running_config():
     state_match(LOOPBACK_CONFIG, current_state)
 
 
+@pytest.mark.ipv6
 def test_show_command_with_short_show_secrets():
     ret = cmdlib.exec_cmd(SHOW_CMD + ["-s"])
     rc, out, err = ret
