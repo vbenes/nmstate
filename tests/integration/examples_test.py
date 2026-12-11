@@ -102,6 +102,7 @@ def test_bond_linuxbridge_vlan(eth1_up, eth2_up):
     assertlib.assert_absent("vlan29")
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 def test_dns_edit(eth1_up):
     with example_state(

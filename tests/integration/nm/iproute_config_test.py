@@ -282,6 +282,7 @@ def external_managed_dummy1_with_autoconf():
 
 # Make sure we are not impacted by undesired iface which is holding invalid
 # setting(here is DHCPv6 off with autoconf on)
+@pytest.mark.ipv6
 def test_external_managed_iface_with_autoconf_enabled(
     eth1_up,
     external_managed_dummy1_with_autoconf,
@@ -322,6 +323,7 @@ def external_managed_dummy1_with_ips():
     )
 
 
+@pytest.mark.ipv6
 def test_perserve_ip_order_of_external_managed_nic(
     external_managed_dummy1_with_ips,
 ):

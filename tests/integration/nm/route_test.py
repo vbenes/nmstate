@@ -235,6 +235,7 @@ def test_route_rule_use_loopback_for_no_desired_iface(
     )
 
 
+@pytest.mark.ipv6
 @ip_monitor_assert_stable_link_up("dummy0")
 def test_reapply_with_ip_setting_table_and_metric_defaults(dummy0_up):
     # We need nmcli to set route-table and route-metric in the initial state
@@ -524,6 +525,7 @@ def external_managed_dummy1_with_static_ip_and_other_protocol_addr():
         yield
 
 
+@pytest.mark.ipv6
 @pytest.mark.tier1
 @pytest.mark.skipif(
     nm_version_int() < version_str_to_int("1.54.4"),

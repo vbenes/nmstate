@@ -23,6 +23,7 @@ def cleanup_loopback():
     )
 
 
+@pytest.mark.ipv6
 def test_store_route_table_local_rule_to_loopback(cleanup_loopback):
     libnmstate.apply(
         yaml.load(

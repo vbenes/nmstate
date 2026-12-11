@@ -410,6 +410,7 @@ def ipsec_psk_with_ipsec_iface(
     yield
 
 
+@pytest.mark.ipv6
 def test_ipsec_ipv4_libreswan_psk_auth_with_dpd(
     ipsec_srv_psk_gw,
 ):
@@ -449,6 +450,7 @@ def test_ipsec_ipv4_libreswan_psk_auth_with_dpd(
     )
 
 
+@pytest.mark.ipv6
 def test_ipsec_ipv4_libreswan_authby(ipsec_srv_psk_gw):
     desired_state = yaml.load(
         f"""---
@@ -824,6 +826,7 @@ def test_ipsec_modify_exist_connection(ipsec_srv_psk_gw):
     assert iface_state[Interface.IPV4][InterfaceIPv4.ENABLED]
 
 
+@pytest.mark.ipv6
 def test_ipsec_ipv4_libreswan_change_ipsec_iface(ipsec_psk_with_ipsec_iface):
     desired_state = yaml.load(
         f"""---
