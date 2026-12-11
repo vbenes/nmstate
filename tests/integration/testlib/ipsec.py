@@ -3,10 +3,12 @@
 import glob
 import logging
 import os
+import tempfile
 import time
 from subprocess import SubprocessError
 
 import libnmstate
+import yaml
 from libnmstate.schema import Interface
 from libnmstate.schema import InterfaceIPv4 as IPv4
 from libnmstate.schema import InterfaceIPv6 as IPv6
@@ -15,6 +17,9 @@ from libnmstate.schema import InterfaceType
 from libnmstate.schema import Route
 
 from .cmdlib import exec_cmd
+from .ipv6 import dual_stack_ifaces
+from .ipv6 import dual_stack_routes
+from .ipv6 import IPV6_AVAILABLE
 from .veth import create_veth_pair
 from .veth import remove_veth_pair
 
@@ -214,87 +219,92 @@ def setup_cli_ip():
     desired_state = {
         # NetworkManager need default gateway to start ipsec connection
         Route.KEY: {
-            Route.CONFIG: [
+            Route.CONFIG: dual_stack_routes(
+                [
+                    {
+                        Route.NEXT_HOP_INTERFACE: IpsecTestEnv.CLI_NIC,
+                        Route.DESTINATION: "0.0.0.0/0",
+                        Route.NEXT_HOP_ADDRESS: IpsecTestEnv.SRV_ADDR_V4,
+                    },
+                    {
+                        Route.NEXT_HOP_INTERFACE: IpsecTestEnv.CLI_NIC,
+                        Route.DESTINATION: "::",
+                        Route.NEXT_HOP_ADDRESS: IpsecTestEnv.SRV_ADDR_V6,
+                    },
+                ]
+            ),
+        },
+        Interface.KEY: dual_stack_ifaces(
+            [
                 {
-                    Route.NEXT_HOP_INTERFACE: IpsecTestEnv.CLI_NIC,
-                    Route.DESTINATION: "0.0.0.0/0",
-                    Route.NEXT_HOP_ADDRESS: IpsecTestEnv.SRV_ADDR_V4,
+                    Interface.NAME: IpsecTestEnv.CLI_NIC,
+                    Interface.TYPE: InterfaceType.ETHERNET,
+                    Interface.STATE: InterfaceState.UP,
+                    Interface.IPV4: {
+                        IPv4.ENABLED: True,
+                        IPv4.DHCP: False,
+                        IPv4.ADDRESS: [
+                            {
+                                IPv4.ADDRESS_IP: IpsecTestEnv.CLI_ADDR_V4,
+                                IPv4.ADDRESS_PREFIX_LENGTH: 24,
+                            }
+                        ],
+                    },
+                    Interface.IPV6: {
+                        IPv6.ENABLED: True,
+                        IPv6.DHCP: False,
+                        IPv6.AUTOCONF: False,
+                        IPv6.ADDRESS: [
+                            {
+                                IPv6.ADDRESS_IP: IpsecTestEnv.CLI_ADDR_V6,
+                                IPv6.ADDRESS_PREFIX_LENGTH: 64,
+                            }
+                        ],
+                    },
                 },
                 {
-                    Route.NEXT_HOP_INTERFACE: IpsecTestEnv.CLI_NIC,
-                    Route.DESTINATION: "::",
-                    Route.NEXT_HOP_ADDRESS: IpsecTestEnv.SRV_ADDR_V6,
+                    Interface.NAME: IpsecTestEnv.CLI_SUBNET_NIC_NAME,
+                    Interface.TYPE: InterfaceType.DUMMY,
+                    Interface.STATE: InterfaceState.UP,
+                    Interface.IPV4: {
+                        IPv4.ENABLED: True,
+                        IPv4.DHCP: False,
+                        IPv4.ADDRESS: [
+                            {
+                                IPv4.ADDRESS_IP: IpsecTestEnv.CLI_SUBADDR_V4,
+                                IPv4.ADDRESS_PREFIX_LENGTH: 24,
+                            },
+                            {
+                                IPv4.ADDRESS_IP: IpsecTestEnv.CLI_SUBADDR_V4_2,
+                                IPv4.ADDRESS_PREFIX_LENGTH: 24,
+                            },
+                        ],
+                    },
+                    Interface.IPV6: {
+                        IPv6.ENABLED: True,
+                        IPv6.DHCP: False,
+                        IPv6.AUTOCONF: False,
+                        IPv6.ADDRESS: [
+                            {
+                                IPv6.ADDRESS_IP: IpsecTestEnv.CLI_SUBADDR_V6,
+                                IPv6.ADDRESS_PREFIX_LENGTH: 64,
+                            },
+                            {
+                                IPv6.ADDRESS_IP: IpsecTestEnv.CLI_SUBADDR_V6_2,
+                                IPv6.ADDRESS_PREFIX_LENGTH: 64,
+                            },
+                        ],
+                    },
                 },
             ]
-        },
-        Interface.KEY: [
-            {
-                Interface.NAME: IpsecTestEnv.CLI_NIC,
-                Interface.TYPE: InterfaceType.ETHERNET,
-                Interface.STATE: InterfaceState.UP,
-                Interface.IPV4: {
-                    IPv4.ENABLED: True,
-                    IPv4.DHCP: False,
-                    IPv4.ADDRESS: [
-                        {
-                            IPv4.ADDRESS_IP: IpsecTestEnv.CLI_ADDR_V4,
-                            IPv4.ADDRESS_PREFIX_LENGTH: 24,
-                        }
-                    ],
-                },
-                Interface.IPV6: {
-                    IPv6.ENABLED: True,
-                    IPv6.DHCP: False,
-                    IPv6.AUTOCONF: False,
-                    IPv6.ADDRESS: [
-                        {
-                            IPv6.ADDRESS_IP: IpsecTestEnv.CLI_ADDR_V6,
-                            IPv6.ADDRESS_PREFIX_LENGTH: 64,
-                        }
-                    ],
-                },
-            },
-            {
-                Interface.NAME: IpsecTestEnv.CLI_SUBNET_NIC_NAME,
-                Interface.TYPE: InterfaceType.DUMMY,
-                Interface.STATE: InterfaceState.UP,
-                Interface.IPV4: {
-                    IPv4.ENABLED: True,
-                    IPv4.DHCP: False,
-                    IPv4.ADDRESS: [
-                        {
-                            IPv4.ADDRESS_IP: IpsecTestEnv.CLI_SUBADDR_V4,
-                            IPv4.ADDRESS_PREFIX_LENGTH: 24,
-                        },
-                        {
-                            IPv4.ADDRESS_IP: IpsecTestEnv.CLI_SUBADDR_V4_2,
-                            IPv4.ADDRESS_PREFIX_LENGTH: 24,
-                        },
-                    ],
-                },
-                Interface.IPV6: {
-                    IPv6.ENABLED: True,
-                    IPv6.DHCP: False,
-                    IPv6.AUTOCONF: False,
-                    IPv6.ADDRESS: [
-                        {
-                            IPv6.ADDRESS_IP: IpsecTestEnv.CLI_SUBADDR_V6,
-                            IPv6.ADDRESS_PREFIX_LENGTH: 64,
-                        },
-                        {
-                            IPv6.ADDRESS_IP: IpsecTestEnv.CLI_SUBADDR_V6_2,
-                            IPv6.ADDRESS_PREFIX_LENGTH: 64,
-                        },
-                    ],
-                },
-            },
-        ],
+        ),
     }
 
     libnmstate.apply(desired_state)
     # Need to wait 2 seconds for IPv6 duplicate address detection,
     # otherwise the `pluto` will not listen on any IPv6 address
-    time.sleep(2)
+    if IPV6_AVAILABLE:
+        time.sleep(2)
 
 
 def _init_libreswan_nss_db():
@@ -376,6 +386,7 @@ def start_ipsec_srv_container():
         ],
         check=True,
     )
+    _make_srv_network_ipv4_only()
     exec_cmd(
         [
             "podman",
@@ -395,7 +406,31 @@ def start_ipsec_srv_container():
     )
 
     # Need to wait 2 seconds for IPv6 duplicate address detection
-    time.sleep(2)
+    if IPV6_AVAILABLE:
+        time.sleep(2)
+
+
+def _make_srv_network_ipv4_only():
+    if IPV6_AVAILABLE:
+        return
+    conf = "/etc/nmstate/ipsec_srv_network.yml"
+    state = yaml.safe_load(
+        exec_cmd(
+            ["podman", "exec", SRV_CONTAINER_NAME, "cat", conf], check=True
+        )[1]
+    )
+    desired = state["desired"]
+    desired["routes"]["config"] = dual_stack_routes(
+        desired["routes"]["config"]
+    )
+    desired["interfaces"] = dual_stack_ifaces(desired["interfaces"])
+    with tempfile.NamedTemporaryFile("w", suffix=".yml") as fd:
+        yaml.safe_dump(state, fd)
+        fd.flush()
+        exec_cmd(
+            ["podman", "cp", fd.name, f"{SRV_CONTAINER_NAME}:{conf}"],
+            check=True,
+        )
 
 
 def _start_ipsec_connection(conf_path):

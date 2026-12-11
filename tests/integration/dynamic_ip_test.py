@@ -38,6 +38,7 @@ from .testlib.bridgelib import linux_bridge
 from .testlib.dummy import dummy_interface
 from .testlib.env import nm_minor_version
 from .testlib.ifacelib import get_mac_address
+from .testlib.ipv6 import IPV6_AVAILABLE
 from .testlib.retry import retry_till_false_or_timeout
 from .testlib.retry import retry_till_true_or_timeout
 from .testlib.veth import create_veth_pair
@@ -107,6 +108,13 @@ dhcp-option=option:dns-server,{v4_dns_server}
         "ipv6_classless_route": IPV6_CLASSLESS_ROUTE_PREFIX,
     }
 )
+
+if not IPV6_AVAILABLE:
+    DNSMASQ_CONF_STR = "".join(
+        line + "\n"
+        for line in DNSMASQ_CONF_STR.splitlines()
+        if "::" not in line and line != "enable-ra"
+    )
 
 DNSMASQ_CONF_PATH = "/etc/dnsmasq.d/nmstate.conf"
 # Docker does not allow NetworkManager to edit /etc/resolv.conf.
@@ -896,6 +904,9 @@ def _setup_dhcp_nics():
         f"ip addr add {DHCP_SRV_IP4}/24 dev {DHCP_SRV_NIC}".split(),
         check=True,
     )
+    if not IPV6_AVAILABLE:
+        return
+
     # This stop dhcp server NIC get another IPv6 address from dnsmasq.
     cmdlib.exec_cmd(
         f"ip netns exec {DHCP_SRV_NS} "
